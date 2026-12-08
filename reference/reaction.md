@@ -20,11 +20,13 @@ reaction(propensity, effect, name = NA_character_)
 - effect:
 
   `[named integer vector]` The change in state caused by this reaction.
+  The names of the states may only contain characters matching
+  `[A-Za-z0-9_]` and may not start with a digit.
 
 - name:
 
   `[character]` A name for this reaction (Optional). May only contain
-  characters matching `[A-Za-z0-9_]`.
+  characters matching `[A-Za-z0-9_]` and may not start with a digit.
 
 ## Value
 

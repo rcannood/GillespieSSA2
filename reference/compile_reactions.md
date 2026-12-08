@@ -43,8 +43,10 @@ compile_reactions(
 
   `[logical]` Whether or not to hardcode the values of `params` in the
   compilation of the propensity functions. Setting this to `TRUE` will
-  result in a minor sacrifice in accuracy for a minor increase in
-  performance.
+  result in a minor increase in performance. The values are then fixed
+  when the reactions are compiled: passing other values of `params` to
+  [`ssa()`](https://rcannood.github.io/GillespieSSA2/reference/ssa.md)
+  afterwards has no effect on these reactions.
 
 - fun_by:
 

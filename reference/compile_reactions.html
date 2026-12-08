@@ -88,7 +88,8 @@ without having to recompile the reactions every time.</p>
 
 <dt id="arg-hardcode-params">hardcode_params<a class="anchor" aria-label="anchor" href="#arg-hardcode-params"></a></dt>
 <dd><p><code>[logical]</code> Whether or not to hardcode the values of <code>params</code> in the compilation of the propensity functions.
-Setting this to <code>TRUE</code> will result in a minor sacrifice in accuracy for a minor increase in performance.</p></dd>
+Setting this to <code>TRUE</code> will result in a minor increase in performance. The values are then fixed when the reactions
+are compiled: passing other values of <code>params</code> to <code><a href="ssa.html">ssa()</a></code> afterwards has no effect on these reactions.</p></dd>
 
 
 <dt id="arg-fun-by">fun_by<a class="anchor" aria-label="anchor" href="#arg-fun-by"></a></dt>
