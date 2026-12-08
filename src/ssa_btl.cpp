@@ -5,9 +5,10 @@ using namespace Rcpp;
 
 class SSA_BTL : public SSA_method {
 public:
-  SSA_BTL(double mean_firings_) : SSA_method("BTL"), mean_firings(mean_firings_) {}
+  SSA_BTL(double mean_firings_) : SSA_method("BTL"), mean_firings(mean_firings_), warned(false) {}
 
   double mean_firings;
+  bool warned;
 
   void step(
       const NumericVector& state,
@@ -31,34 +32,37 @@ public:
     bool coercing = false;
 
     // Loop over all reaction channels having propensity fun>0
-    double prob;
-    int limiting, limiting_test, k;
+    double prob, limiting, limiting_test, k;
+    bool has_reactant;
 
-    int nu_pos;
-    double nu_val;
     int i, j;
     for (j = 0; j < M; j++) {
       if (propensity[j] > 0) {
-        limiting = 1;
+        // A reaction cannot fire more often than its reactants allow. The limit takes
+        // into account what earlier reactions already consumed during this step.
+        has_reactant = false;
+        limiting = R_PosInf;
         for (i = nu_p[j]; i < nu_p[j+1]; i++) {
-          nu_val = nu_x[i];
-          if (nu_val < 0) {
-            nu_pos = nu_i[i];
-            limiting_test = (state[nu_pos] + dstate[nu_pos]) / -nu_val;
+          if (nu_x[i] < 0) {
+            has_reactant = true;
+            limiting_test = std::floor((state[nu_i[i]] + dstate[nu_i[i]]) / -nu_x[i]);
             if (limiting_test < limiting) {
               limiting = limiting_test;
             }
           }
         }
-        if (limiting < 1) {
-          prob = propensity[j] * tau / limiting;
-          if (prob > 1) {
+
+        if (!has_reactant) {
+          // nothing is consumed, so the number of firings is not bounded
+          k = R::rpois(propensity[j] * tau);
+        } else {
+          if (propensity[j] * tau > limiting) {
             coercing = true;
             prob = 1;
+          } else {
+            prob = propensity[j] * tau / limiting;
           }
-          k = R::rbinom(limiting, prob);
-        } else {
-          k = R::rpois(propensity[j] * tau);
+          k = limiting < 1 ? 0 : R::rbinom(limiting, prob);
         }
 
         firings[j] += k;
@@ -73,7 +77,11 @@ public:
       }
     }
 
-    if (coercing) warning("coerced p to unity - consider lowering f");
+    // warn only once per simulation
+    if (coercing && !warned) {
+      warned = true;
+      warning("ssa_btl: a reaction was expected to fire more often than its reactants allow, so the binomial probability was capped at 1. Consider lowering `mean_firings`.");
+    }
 
     *dtime = tau;
   }
