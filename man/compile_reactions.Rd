@@ -24,7 +24,8 @@ compile_reactions(
 \item{buffer_ids}{\verb{[character]} The order of any buffer calculations that are made as part of the propensity functions.}
 
 \item{hardcode_params}{\verb{[logical]} Whether or not to hardcode the values of \code{params} in the compilation of the propensity functions.
-Setting this to \code{TRUE} will result in a minor sacrifice in accuracy for a minor increase in performance.}
+Setting this to \code{TRUE} will result in a minor increase in performance. The values are then fixed when the reactions
+are compiled: passing other values of \code{params} to \code{\link[=ssa]{ssa()}} afterwards has no effect on these reactions.}
 
 \item{fun_by}{\verb{[integer]} Combine this number of propensity functions into one function.}
 

@@ -8,7 +8,8 @@
 #' @param params `[named numeric]` Constants that are used in the propensity functions.
 #' @param buffer_ids `[character]` The order of any buffer calculations that are made as part of the propensity functions.
 #' @param hardcode_params `[logical]` Whether or not to hardcode the values of `params` in the compilation of the propensity functions.
-#'   Setting this to `TRUE` will result in a minor sacrifice in accuracy for a minor increase in performance.
+#'   Setting this to `TRUE` will result in a minor increase in performance. The values are then fixed when the reactions
+#'   are compiled: passing other values of `params` to [ssa()] afterwards has no effect on these reactions.
 #' @param fun_by `[integer]` Combine this number of propensity functions into one function.
 #' @param debug `[logical]` Whether to print the resulting C++ code before compiling.
 #'
@@ -215,7 +216,7 @@ compile_reactions <- function(
     rcpp_codes,
     RcppXPtrUtils::cppXPtr,
     cacheDir = tmpdir,
-    includes = if (hardcode_params) paste0("#define CONST_", names(params), " ", params, "\n", collapse = "") else character()
+    includes = if (hardcode_params) define_params(params) else character()
   )
 
   # return output
@@ -229,4 +230,24 @@ compile_reactions <- function(
   )
   class(l) <- "SSA_reactions"
   l
+}
+
+# C++ macros that replace the parameters by their values, for `hardcode_params = TRUE`.
+#
+# The values are written as floating point literals with 17 significant digits. A whole number
+# written as `1` would be an integer in C++, and `k / K` an integer division, and fewer digits
+# would not give back the same double. The parentheses keep a negative value in one piece.
+define_params <- function(params) {
+  if (length(params) == 0) {
+    return(character())
+  }
+
+  values <- as.numeric(params)
+  literals <- sprintf("%.16e", values)
+  literals[is.na(values)] <- "NA_REAL"
+  literals[is.nan(values)] <- "R_NaN"
+  literals[which(values == Inf)] <- "R_PosInf"
+  literals[which(values == -Inf)] <- "R_NegInf"
+
+  paste0("#define CONST_", names(params), " (", literals, ")\n", collapse = "")
 }
