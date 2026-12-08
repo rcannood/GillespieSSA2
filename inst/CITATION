@@ -1,7 +1,7 @@
 citHeader("To cite GillespieSSA2 in publications use:")
 
-citEntry(
-  entry    = "Article",
+bibentry(
+  bibtype  = "Article",
   author   = c(
     person("Robrecht", "Cannoodt"),
     person("Wouter", "Saelens"),
