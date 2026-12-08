@@ -46,7 +46,9 @@ for (i in seq_len(10)) {
     expect_equal(out$dtime, tau)
 
     if (noise_strength > 0) {
-      noise <- sapply(seq_len(1000), function(i) {
+      # the noise added to a species with abundance x is noise_strength * sqrt(x) * dW,
+      # where the Wiener increment dW has mean 0 and standard deviation sqrt(tau)
+      increments <- sapply(seq_len(5000), function(i) {
         out <- test_ssa_method_step(
           meth,
           state,
@@ -55,9 +57,58 @@ for (i in seq_len(10)) {
         )
         (out$dstate - expected_dstate) / noise_strength / sqrt(abs(state))
       })
-      expect_equal(mean(noise), 0, tolerance = .01)
-      expect_equal(sd(noise), tau, tolerance = .01)
+      standardised <- increments / sqrt(tau)
+      expect_lt(abs(mean(standardised)), .1)
+      expect_equal(sd(standardised), 1, tolerance = .05)
     }
   })
 }
+
+test_that("the spread of an ode em simulation does not depend on tau", {
+  # Two reactions that cancel each other out, so only the noise changes the state:
+  # dx = noise_strength * sqrt(x) * dW, for which Var[x(t)] = noise_strength^2 * x(0) * t.
+  initial_state <- c(x = 10000)
+  noise_strength <- 2
+  params <- c(k = 1)
+  reactions <- compile_reactions(
+    reactions = list(
+      reaction("k", c(x = +1), "up"),
+      reaction("k", c(x = -1), "down")
+    ),
+    state_ids = names(initial_state),
+    params = params
+  )
+
+  set.seed(1)
+  for (tau in c(.1, .01)) {
+    standardised <- sapply(seq_len(400), function(i) {
+      out <- ssa(
+        initial_state = initial_state,
+        reactions = reactions,
+        params = params,
+        final_time = 1,
+        method = ode_em(tau = tau, noise_strength = noise_strength),
+        census_interval = 0
+      )
+      end <- nrow(out$state)
+      change <- out$state[end, "x"] - initial_state[["x"]]
+      change / (noise_strength * sqrt(initial_state[["x"]] * out$time[end]))
+    })
+    expect_lt(abs(mean(standardised)), .25)
+    expect_equal(sd(standardised), 1, tolerance = .2)
+  }
+})
+
+test_that("ode em without noise is deterministic", {
+  meth <- ode_em(tau = .05, noise_strength = 0)
+  state <- c(x = 100, y = 50)
+  propensity <- c(4, 10)
+  nu <- Matrix::sparseMatrix(i = c(1, 1, 2), j = c(1, 2, 2), x = c(1L, -1L, 1L), dims = c(2, 2))
+
+  out <- test_ssa_method_step(meth, state, propensity, nu)
+
+  expect_equal(out$firings, propensity * .05)
+  expect_equal(out$dstate, c((4 - 10) * .05, 10 * .05))
+  expect_equal(out$dtime, .05)
+})
 
