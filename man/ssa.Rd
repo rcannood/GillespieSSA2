@@ -128,10 +128,11 @@ and would have become positive again later on.
 kept constant until the next one. With \code{\link[=ssa_exact]{ssa_exact()}}, the waiting time until the next reaction
 is therefore drawn with the propensities at the time of the previous reaction, which is an
 approximation when they change over time.
-\item \strong{Recorded times.} A census records the state after the first step that reaches or passes the
-census time, together with the time of that step. With \code{\link[=ssa_exact]{ssa_exact()}} the recorded times are
-the times of reactions, which are a little later than the multiples of \code{census_interval}, and
-the last step ends after \code{final_time}.
+\item \strong{Recorded times.} With \code{\link[=ssa_exact]{ssa_exact()}}, a census records the state at the census time, and the
+simulation ends at \code{final_time}. With the other methods, a census records the state after the
+first step that reaches or passes the census time, together with the time of that step. Their
+recorded times are only multiples of \code{census_interval} when the step size divides it, and
+their last step can end after \code{final_time}.
 }
 }
 

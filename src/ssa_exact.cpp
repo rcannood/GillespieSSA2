@@ -6,7 +6,7 @@ using namespace Rcpp;
 
 class SSA_exact : public SSA_method {
 public:
-  SSA_exact() : SSA_method("exact") {}
+  SSA_exact() : SSA_method("exact", true) {}
 
   void step(
       const NumericVector& state,
