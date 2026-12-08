@@ -1,4 +1,9 @@
-num_dlls <- function() length(getLoadedDLLs())
+# the libraries that were loaded since `before`. The total number of loaded libraries cannot be
+# used for this, because libraries that are no longer in use are unloaded.
+dll_paths <- function() {
+  vapply(getLoadedDLLs(), function(dll) dll[["path"]], character(1), USE.NAMES = FALSE)
+}
+num_new_dlls <- function(before) length(setdiff(dll_paths(), before))
 
 # the names are unusual on purpose, so that no other test compiles the same code
 state <- c(compile_once_x = 1, compile_once_y = 2)
@@ -14,31 +19,31 @@ expected <- c(3, 10, 64, 3, .6)
 
 test_that("several propensity functions are compiled into one shared library", {
   skip_on_cran() # compiles reactions, which is too slow for the time limit on CRAN
-  before <- num_dlls()
+  before <- dll_paths()
 
   # six lines of code in functions of at most two lines
   comp_reac <- compile_reactions(reactions, names(state), params, fun_by = 2L)
 
   expect_length(comp_reac$function_pointers, 3)
-  expect_equal(num_dlls(), before + 1)
+  expect_equal(num_new_dlls(before), 1)
   expect_equal(test_propensity_calculation(comp_reac, params, state, 0)$propensity, expected)
 })
 
 test_that("compiling the same reactions again does not load another shared library", {
   skip_on_cran() # compiles reactions, which is too slow for the time limit on CRAN
   first <- compile_reactions(reactions, names(state), params)
-  before <- num_dlls()
+  before <- dll_paths()
 
   second <- compile_reactions(reactions, names(state), params)
 
-  expect_equal(num_dlls(), before)
+  expect_equal(num_new_dlls(before), 0)
   expect_equal(test_propensity_calculation(second, params, state, 0)$propensity, expected)
 
   # parameters are passed when the simulation runs, so other values need no new code either
   other_params <- params * 2
   third <- compile_reactions(reactions, names(state), other_params)
 
-  expect_equal(num_dlls(), before)
+  expect_equal(num_new_dlls(before), 0)
   expect_equal(
     test_propensity_calculation(third, other_params, state, 0)$propensity,
     c(6, 20, 256, 3, .6)
@@ -47,15 +52,15 @@ test_that("compiling the same reactions again does not load another shared libra
 
 test_that("hardcoded parameters are compiled again when their values change", {
   skip_on_cran() # compiles reactions, which is too slow for the time limit on CRAN
-  before <- num_dlls()
+  before <- dll_paths()
 
   first <- compile_reactions(reactions, names(state), params, hardcode_params = TRUE)
   again <- compile_reactions(reactions, names(state), params, hardcode_params = TRUE)
-  expect_equal(num_dlls(), before + 1)
+  expect_equal(num_new_dlls(before), 1)
 
   other_params <- params * 2
   second <- compile_reactions(reactions, names(state), other_params, hardcode_params = TRUE)
-  expect_equal(num_dlls(), before + 2)
+  expect_equal(num_new_dlls(before), 2)
 
   # each one uses the values it was compiled with
   expect_equal(test_propensity_calculation(first, params, state, 0)$propensity, expected)
@@ -78,12 +83,12 @@ test_that("ssa() can be called repeatedly with reactions that were not precompil
 
   set.seed(1)
   first <- simulate()
-  before <- num_dlls()
+  before <- dll_paths()
 
   for (i in 1:5) {
     set.seed(1)
     out <- simulate()
     expect_equal(out$state, first$state)
   }
-  expect_equal(num_dlls(), before)
+  expect_equal(num_new_dlls(before), 0)
 })
