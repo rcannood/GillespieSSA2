@@ -24,7 +24,7 @@
 #' @importFrom stringr str_count str_replace_all str_extract_all str_replace str_split
 #' @importFrom Rcpp sourceCpp
 #' @importFrom dynutils safe_tempdir %all_in%
-#' @importFrom dplyr first last
+#' @importFrom dplyr first
 #' @importFrom readr write_lines
 #' @importFrom RcppXPtrUtils cppXPtr
 #' @importFrom Matrix sparseMatrix
@@ -113,9 +113,11 @@ compile_reactions <- function(
     propensity_funs[[i]] <- gsub("(.*; *)?([^;]*)", paste0("\\1", reaction_ids[[i]], " = \\2"), propensity_funs[[i]])
   }
 
-  # preprocess propensity functions
-  variable_names <- propensity_funs %>% str_extract_all("[A-Za-z_0-9]* *=") %>% map(function(x) str_replace_all(x, "[ =]", ""))
-  reaction_ids <- variable_names %>% map_chr(last)
+  # find the variables that the propensity functions assign a value to: an identifier
+  # followed by a single `=`. The `=` in `==`, `<=`, `>=` and `!=` is not an assignment.
+  variable_names <- propensity_funs %>%
+    str_extract_all("[A-Za-z_][A-Za-z_0-9]* *=(?!=)") %>%
+    map(function(x) str_replace_all(x, "[ =]", ""))
 
   buffer_usages <- map_int(variable_names, length) - 1
   if (is.null(buffer_ids)) {
