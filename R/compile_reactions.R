@@ -91,6 +91,16 @@ compile_reactions <- function(
     !any(duplicated(reaction_ids))
   )
 
+  # a name that starts with a digit cannot be told apart from a number in a propensity function
+  numeric_ids <- grep("^[0-9]", c(state_ids, names(params), buffer_ids), value = TRUE)
+  assert_that(
+    length(numeric_ids) == 0,
+    msg = paste0(
+      "Names of states, parameters and buffers may not start with a digit: ",
+      paste0("'", numeric_ids, "'", collapse = ", ")
+    )
+  )
+
   # create nu sparse matrix
   state_change_df <- map_df(seq_along(reactions), function(j) {
     reac <- reactions[[j]]
@@ -128,10 +138,11 @@ compile_reactions <- function(
   }
   buffer_size <- length(buffer_ids)
 
-  # split propensity functions into words and non-words
+  # split propensity functions into words and non-words.
+  # A letter inside a number (as in `1e-3`, `2.5E3` or `10L`) does not start a word.
   prop_split <-
     paste0(propensity_funs, ";", collapse = "") %>%
-    str_replace_all("([A-Za-z][A-Za-z0-9_]*)", " \\1 ") %>%
+    str_replace_all("(?<![A-Za-z0-9_.])([A-Za-z_][A-Za-z0-9_]*)", " \\1 ") %>%
     str_split(" ") %>%
     first() %>%
     discard(~ . == "")
