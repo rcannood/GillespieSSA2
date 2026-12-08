@@ -192,8 +192,8 @@ public:
       walltime_curr = timer.now();
     }
 
-    // log end state if census_interval is set to inf
-    if (std::isinf(census_interval)) {
+    // log the end state, unless the last census already did
+    if (census_step != num_steps) {
       do_census();
     }
 
@@ -241,6 +241,7 @@ public:
     if (output_nexti == output_time.size()) {
       resize_outputs(output_nexti * 2, false);
     }
+    census_step = num_steps;
 
     // copy state to output objects
     output_time[output_nexti] = sim_time;
@@ -403,6 +404,7 @@ public:
 
   // statistics data structures
   int num_steps;
+  int census_step; // the value of num_steps at the last census
   double dtime_mean;
   double dtime_sd;
   double firings_mean;
