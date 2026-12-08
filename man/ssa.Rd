@@ -85,6 +85,11 @@ Returns a list containing the output of the simulation:
 \item \verb{$firings_sd}: The standard deviation of the number of firings.
 }
 }
+
+A warning is given when the simulation ends before \code{final_time} because a propensity became negative,
+because a state became negative while \code{stop_on_neg_state} is \code{TRUE}, or because \code{max_walltime} was reached.
+The output then only covers the time up to that point. There is no warning when the simulation ends
+early because none of the reactions can fire any more.
 }
 \description{
 Main interface function to the implemented \acronym{SSA} methods. Runs a
