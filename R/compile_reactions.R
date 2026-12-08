@@ -3,6 +3,13 @@
 #' By precompiling the reactions, you can run multiple SSA simulations repeatedly
 #' without having to recompile the reactions every time.
 #'
+#' The propensity functions are compiled into a shared library, which stays loaded until the end
+#' of the R session. R can only load a limited number of shared libraries (see [dyn.load()]),
+#' so reactions that were already compiled during the session are not compiled again: compiling
+#' the same reactions a second time, or passing them to [ssa()] without precompiling them,
+#' reuses the first result. With `hardcode_params = TRUE` the values of the parameters are part
+#' of the compiled code, and every new set of values needs a shared library of its own.
+#'
 #' @param reactions '[reaction]' A list of multiple [reaction()] objects.
 #' @param state_ids `[character]` The names of the states in the correct order.
 #' @param params `[named numeric]` Constants that are used in the propensity functions.
@@ -27,7 +34,6 @@
 #' @importFrom dynutils safe_tempdir %all_in%
 #' @importFrom dplyr first last
 #' @importFrom readr write_lines
-#' @importFrom RcppXPtrUtils cppXPtr
 #' @importFrom Matrix sparseMatrix
 #'
 #' @examples
@@ -193,16 +199,10 @@ compile_reactions <- function(
     cat(rcpp_codes)
   }
 
-  # create temporary dir for compilation
-  tmpdir <- dynutils::safe_tempdir("gillespie")
-  on.exit(unlink(tmpdir, recursive = TRUE, force = TRUE))
-
   # compile code
   # TODO: only pass params which are needed
-  function_pointers <- map(
+  function_pointers <- compile_propensity_functions(
     rcpp_codes,
-    RcppXPtrUtils::cppXPtr,
-    cacheDir = tmpdir,
     includes = if (hardcode_params) define_params(params) else character()
   )
 
@@ -217,6 +217,72 @@ compile_reactions <- function(
   )
   class(l) <- "SSA_reactions"
   l
+}
+
+# The propensity functions compiled during this session, by the hash of their source code.
+compiled_propensity_functions <- new.env(parent = emptyenv())
+
+# Compile the propensity functions and return a list with a pointer to each of them.
+#
+# R can only load a limited number of shared libraries, and a library with compiled propensity
+# functions stays loaded until the end of the session. This function therefore loads as few of
+# them as it can: all functions are compiled into one library instead of one library each, and
+# source code that was already compiled during this session is not compiled again.
+compile_propensity_functions <- function(rcpp_codes, includes = character()) {
+  function_names <- paste0("calculate_propensity_", seq_along(rcpp_codes) - 1)
+
+  code <- paste0(
+    "#include <Rcpp.h>\n",
+    "using namespace Rcpp;\n",
+    "\n",
+    paste0(includes, collapse = ""),
+    "\n",
+    "typedef void (*TR_FUN)(const NumericVector&, const NumericVector&, const double, NumericVector&, NumericVector&);\n",
+    "\n",
+    paste0(rcpp_codes, collapse = "\n"),
+    "\n",
+    "// [[Rcpp::export]]\n",
+    "SEXP get_propensity_functions() {\n",
+    "  List out(", length(rcpp_codes), ");\n",
+    paste0(
+      "  out[", seq_along(rcpp_codes) - 1, "] = XPtr<TR_FUN>(new TR_FUN(&", function_names, "));\n",
+      collapse = ""
+    ),
+    "  return out;\n",
+    "}\n"
+  )
+
+  key <- rlang::hash(code)
+  if (!is.null(compiled_propensity_functions[[key]])) {
+    return(compiled_propensity_functions[[key]])
+  }
+
+  # create temporary dir for compilation
+  tmpdir <- dynutils::safe_tempdir("gillespie")
+  on.exit(unlink(tmpdir, recursive = TRUE, force = TRUE))
+
+  env <- new.env()
+  Rcpp::sourceCpp(code = code, env = env, cacheDir = tmpdir)
+  function_pointers <- env$get_propensity_functions()
+
+  # the same attributes as the pointers that RcppXPtrUtils::cppXPtr() used to return
+  for (i in seq_along(function_pointers)) {
+    attributes(function_pointers[[i]]) <- list(
+      class = "XPtr",
+      type = "void",
+      fname = function_names[[i]],
+      args = c(
+        "const NumericVector& state",
+        "const NumericVector& params",
+        "const double time",
+        "NumericVector& propensity",
+        "NumericVector& buffer"
+      )
+    )
+  }
+
+  compiled_propensity_functions[[key]] <- function_pointers
+  function_pointers
 }
 
 # C++ macros that replace the parameters by their values, for `hardcode_params = TRUE`.

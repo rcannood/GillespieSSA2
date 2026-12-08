@@ -46,6 +46,14 @@ A list of objects solely to be used by \code{\link[=ssa]{ssa()}}.
 By precompiling the reactions, you can run multiple SSA simulations repeatedly
 without having to recompile the reactions every time.
 }
+\details{
+The propensity functions are compiled into a shared library, which stays loaded until the end
+of the R session. R can only load a limited number of shared libraries (see \code{\link[=dyn.load]{dyn.load()}}),
+so reactions that were already compiled during the session are not compiled again: compiling
+the same reactions a second time, or passing them to \code{\link[=ssa]{ssa()}} without precompiling them,
+reuses the first result. With \code{hardcode_params = TRUE} the values of the parameters are part
+of the compiled code, and every new set of values needs a shared library of its own.
+}
 \examples{
 \donttest{
 initial_state <- c(prey = 1000, predators = 1000)
