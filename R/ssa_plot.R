@@ -9,8 +9,9 @@
 #' @param buffer Whether or not to plot the buffer values.
 #' @param geom Which geom to use, must be one of `"point"`, `"step"`.
 #'
-#' @importFrom tidyr gather
+#' @importFrom tidyr pivot_longer
 #' @importFrom dplyr bind_rows mutate
+#' @importFrom rlang .data
 #' @export
 plot_ssa <- function(ssa_out, state = TRUE, propensity = FALSE, buffer = FALSE, firings = FALSE, geom = c("point", "step")) {
   requireNamespace("ggplot2")
@@ -25,7 +26,7 @@ plot_ssa <- function(ssa_out, state = TRUE, propensity = FALSE, buffer = FALSE, 
   if (state) {
     df <-
       data.frame(time = ssa_out$time, ssa_out$state, type = "state", stringsAsFactors = FALSE) %>%
-      gather(var, value, -time, -type) %>%
+      pivot_longer(c(-time, -type), names_to = "var", values_to = "value") %>%
       bind_rows(df)
     var_names <- c(var_names, colnames(ssa_out$state))
   }
@@ -33,7 +34,7 @@ plot_ssa <- function(ssa_out, state = TRUE, propensity = FALSE, buffer = FALSE, 
   if (propensity) {
     df <-
       data.frame(time = ssa_out$time, ssa_out$propensity, type = "propensity", stringsAsFactors = FALSE) %>%
-      gather(var, value, -time, -type) %>%
+      pivot_longer(c(-time, -type), names_to = "var", values_to = "value") %>%
       bind_rows(df)
     var_names <- c(var_names, colnames(ssa_out$propensity))
   }
@@ -41,7 +42,7 @@ plot_ssa <- function(ssa_out, state = TRUE, propensity = FALSE, buffer = FALSE, 
   if (firings) {
     df <-
       data.frame(time = ssa_out$time, ssa_out$firings, type = "firings", stringsAsFactors = FALSE) %>%
-      gather(var, value, -time, -type) %>%
+      pivot_longer(c(-time, -type), names_to = "var", values_to = "value") %>%
       bind_rows(df)
     var_names <- c(var_names, colnames(ssa_out$firings))
   }
@@ -49,7 +50,7 @@ plot_ssa <- function(ssa_out, state = TRUE, propensity = FALSE, buffer = FALSE, 
   if (buffer && ncol(ssa_out$buffer) > 0) {
     df <-
       data.frame(time = ssa_out$time, ssa_out$buffer, type = "buffer", stringsAsFactors = FALSE) %>%
-      gather(var, value, -time, -type) %>%
+      pivot_longer(c(-time, -type), names_to = "var", values_to = "value") %>%
       bind_rows(df)
     var_names <- c(var_names, colnames(ssa_out$buffer))
   }
@@ -63,7 +64,7 @@ plot_ssa <- function(ssa_out, state = TRUE, propensity = FALSE, buffer = FALSE, 
 
   # create plot
   g <-
-    ggplot2::ggplot(df, ggplot2::aes_string("time", "value", colour = "var")) +
+    ggplot2::ggplot(df, ggplot2::aes(.data$time, .data$value, colour = .data$var)) +
     ggplot2::facet_wrap(~type, ncol = 1, scales = "free_y") +
     ggplot2::labs(
       title = as.character(ssa_out$stats$sim_name) %|% "SSA Simulation",
