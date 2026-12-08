@@ -135,6 +135,7 @@ public:
     // stopping conditions
     negative_state = false;
     negative_propensity = false;
+    nonfinite_propensity = false;
     all_zero_propensity = false;
     all_zero_state = false;
 
@@ -161,6 +162,7 @@ public:
         sim_time < final_time &&
           (walltime_curr - walltime_start) / 1000000000 < max_walltime &&
           !negative_propensity &&
+          !nonfinite_propensity &&
           !all_zero_propensity &&
           (!negative_state || !stop_on_neg_state)
     )  {
@@ -225,6 +227,7 @@ public:
       _["all_zero_state"] = all_zero_state,
       _["negative_state"] = negative_state,
       _["all_zero_propensity"] = all_zero_propensity,
+      _["nonfinite_propensity"] = nonfinite_propensity,
       _["negative_propensity"] = negative_propensity,
       _["walltime_exceeded"] = walltime_elapsed >= max_walltime,
       _["walltime_elapsed"] = walltime_elapsed / 1000000000.0,
@@ -263,10 +266,14 @@ public:
       prop_funs[i](state, params, sim_time, propensity, buffer);
     }
 
-    // check whether all propensity functions are zero
+    // check whether all propensity functions are zero,
+    // and whether any of them is negative, infinite or not a number
     all_zero_propensity = true;
     for (NumericVector::iterator i = propensity.begin(); i != propensity.end(); ++i) {
-      if (*i > 0) {
+      if (!R_finite(*i)) {
+        nonfinite_propensity = true;
+        all_zero_propensity = false;
+      } else if (*i > 0) {
         all_zero_propensity = false;
       } else if (*i < 0) {
         if (*i > -1e-12) {
@@ -429,6 +436,7 @@ public:
   bool all_zero_state;
   bool negative_state;
   bool negative_propensity;
+  bool nonfinite_propensity;
   bool stop_on_neg_state;
   double final_time;
   double max_walltime;
@@ -482,6 +490,7 @@ RCPP_MODULE(gillespie) {
   .field("all_zero_propensity", &SSA_simulation::all_zero_propensity)
   .field("all_zero_state", &SSA_simulation::all_zero_state)
   .field("negative_propensity", &SSA_simulation::negative_propensity)
+  .field("nonfinite_propensity", &SSA_simulation::nonfinite_propensity)
   .field("negative_state", &SSA_simulation::negative_state)
   .field("stop_on_neg_state", &SSA_simulation::stop_on_neg_state)
   .field("final_time", &SSA_simulation::final_time)
