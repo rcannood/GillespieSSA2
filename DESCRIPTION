@@ -34,7 +34,6 @@ Imports:
     methods,
     purrr,
     Rcpp (>= 0.12.3),
-    readr,
     rlang (>= 1.0.0),
     stringr,
     tidyr (>= 1.0.0)
