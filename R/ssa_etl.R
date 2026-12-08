@@ -4,7 +4,7 @@
 #' Note that this method does not attempt to select an appropriate value for tau, nor does it
 #' implement estimated-midpoint technique.
 #'
-#' @param tau the step-size (default 0.3).
+#' @param tau the step-size (default 0.3). Must be larger than 0.
 #'
 #' @return an object of to be used by [ssa()].
 #'
@@ -12,6 +12,10 @@
 #'
 #' @export
 ssa_etl <- function(tau = .3) {
+  assert_that(
+    is.numeric(tau), length(tau) == 1, is.finite(tau), tau > 0,
+    msg = "`tau` must be a single number larger than 0"
+  )
   ssa_method(
     name = "ETL",
     params = list(tau = tau),
