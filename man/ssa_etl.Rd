@@ -7,7 +7,7 @@
 ssa_etl(tau = 0.3)
 }
 \arguments{
-\item{tau}{the step-size (default 0.3).}
+\item{tau}{the step-size (default 0.3). Must be larger than 0.}
 }
 \value{
 an object of to be used by \code{\link[=ssa]{ssa()}}.
