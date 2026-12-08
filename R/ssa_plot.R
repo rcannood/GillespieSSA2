@@ -58,7 +58,8 @@ plot_ssa <- function(ssa_out, state = TRUE, propensity = FALSE, buffer = FALSE, 
   df <- df %>%
     mutate(
       type = factor(type, levels = c("state", "propensity", "firings", "buffer")),
-      var = factor(var, levels = var_names)
+      # propensities and firings are both named after the reactions
+      var = factor(var, levels = unique(var_names))
     )
 
   # create plot
