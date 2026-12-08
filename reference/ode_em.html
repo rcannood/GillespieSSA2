@@ -60,16 +60,30 @@
 
 
 <dl><dt id="arg-tau">tau<a class="anchor" aria-label="anchor" href="#arg-tau"></a></dt>
-<dd><p>tau parameter</p></dd>
+<dd><p>The step size, in simulation time.</p></dd>
 
 
 <dt id="arg-noise-strength">noise_strength<a class="anchor" aria-label="anchor" href="#arg-noise-strength"></a></dt>
-<dd><p>noise_strength parameter</p></dd>
+<dd><p>The amount of noise added to each species: the standard deviation
+of the noise accumulated over one unit of simulation time is <code>noise_strength * sqrt(abs(x))</code>.
+Use 0 for a deterministic simulation.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>an object of to be used by <code><a href="ssa.html">ssa()</a></code>.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>Each step of length <code>tau</code> changes the abundance <code>x</code> of a species by the sum of
+<code>state_change * propensity * tau</code> over all reactions, plus the noise term
+<code>noise_strength * sqrt(abs(x)) * rnorm(1, sd = sqrt(tau))</code>.
+The noise is a Wiener increment, so the spread of the trajectories after a given
+amount of simulation time does not depend on <code>tau</code>.
+With <code>noise_strength = 0</code> this is the forward Euler method.</p>
+<p>Up to GillespieSSA2 0.3.0 the noise had standard deviation <code>tau</code> instead of <code>sqrt(tau)</code>,
+which made it vanish for small step sizes. To reproduce those results,
+multiply <code>noise_strength</code> by <code>sqrt(tau)</code>.</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
