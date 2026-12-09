@@ -7,13 +7,27 @@
 ode_em(tau = 0.01, noise_strength = 2)
 }
 \arguments{
-\item{tau}{tau parameter}
+\item{tau}{The step size, in simulation time.}
 
-\item{noise_strength}{noise_strength parameter}
+\item{noise_strength}{The amount of noise added to each species: the standard deviation
+of the noise accumulated over one unit of simulation time is \code{noise_strength * sqrt(abs(x))}.
+Use 0 for a deterministic simulation.}
 }
 \value{
 an object of to be used by \code{\link[=ssa]{ssa()}}.
 }
 \description{
 Euler-Maruyama method implementation of the \acronym{ODE}.
+}
+\details{
+Each step of length \code{tau} changes the abundance \code{x} of a species by the sum of
+\code{state_change * propensity * tau} over all reactions, plus the noise term
+\code{noise_strength * sqrt(abs(x)) * rnorm(1, sd = sqrt(tau))}.
+The noise is a Wiener increment, so the spread of the trajectories after a given
+amount of simulation time does not depend on \code{tau}.
+With \code{noise_strength = 0} this is the forward Euler method.
+
+Up to GillespieSSA2 0.3.0 the noise had standard deviation \code{tau} instead of \code{sqrt(tau)},
+which made it vanish for small step sizes. To reproduce those results,
+multiply \code{noise_strength} by \code{sqrt(tau)}.
 }
