@@ -38,9 +38,10 @@ public:
       firings[j] += propensity[j] * tau;
     }
 
-    // add noise
+    // add noise: a Wiener increment over a step of length tau has standard deviation sqrt(tau)
+    double noise_sd = sqrt(tau);
     for (i = 0; i < state.size(); i++) {
-      dstate[i] += sqrt(fabs(state[i])) * noise_strength * R::rnorm(0.0, tau);
+      dstate[i] += sqrt(fabs(state[i])) * noise_strength * R::rnorm(0.0, noise_sd);
     }
 
     *dtime = tau;

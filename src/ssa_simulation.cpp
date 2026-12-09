@@ -160,7 +160,7 @@ public:
 
     while (
         sim_time < final_time &&
-          (walltime_curr - walltime_start) / 1000000000 < max_walltime &&
+          (walltime_curr - walltime_start) / 1000000000.0 < max_walltime &&
           !negative_propensity &&
           !nonfinite_propensity &&
           !all_zero_propensity &&
@@ -194,8 +194,8 @@ public:
       walltime_curr = timer.now();
     }
 
-    // log end state if census_interval is set to inf
-    if (std::isinf(census_interval)) {
+    // log the end state, unless the last census already did
+    if (census_step != num_steps) {
       do_census();
     }
 
@@ -223,13 +223,13 @@ public:
     return DataFrame::create(
       _["method"] = ssa_alg->name,
       _["sim_name"] = sim_name,
-      _["sim_time_exceeded"] = sim_time > final_time,
+      _["sim_time_exceeded"] = sim_time >= final_time,
       _["all_zero_state"] = all_zero_state,
       _["negative_state"] = negative_state,
       _["all_zero_propensity"] = all_zero_propensity,
       _["nonfinite_propensity"] = nonfinite_propensity,
       _["negative_propensity"] = negative_propensity,
-      _["walltime_exceeded"] = walltime_elapsed >= max_walltime,
+      _["walltime_exceeded"] = walltime_elapsed / 1000000000.0 >= max_walltime,
       _["walltime_elapsed"] = walltime_elapsed / 1000000000.0,
       _["num_steps"] = num_steps,
       _["dtime_mean"] = dtime_mean,
@@ -244,6 +244,7 @@ public:
     if (output_nexti == output_time.size()) {
       resize_outputs(output_nexti * 2, false);
     }
+    census_step = num_steps;
 
     // copy state to output objects
     output_time[output_nexti] = sim_time;
@@ -299,14 +300,16 @@ public:
     state += dstate;
     firings += dfirings;
 
-    // update statistics
-    int firings_sum = sum(dfirings);
+    // update statistics: running mean and standard deviation of the step size and of
+    // the number of firings per step (which is not a whole number for ode_em)
+    double firings_sum = sum(dfirings);
     if (num_steps == 1) {
       dtime_sd = 0;
       firings_sd = 0;
     } else {
-      dtime_sd = sqrt((num_steps - 2) / (num_steps - 1) * pow(dtime_sd, 2) + pow(dtime - dtime_mean, 2) / num_steps);
-      firings_sd = sqrt((num_steps - 2) / (num_steps - 1) * pow(firings_sd, 2) + pow(firings_sum - firings_mean, 2) / num_steps);
+      double shrink = (num_steps - 2.0) / (num_steps - 1.0);
+      dtime_sd = sqrt(shrink * pow(dtime_sd, 2) + pow(dtime - dtime_mean, 2) / num_steps);
+      firings_sd = sqrt(shrink * pow(firings_sd, 2) + pow(firings_sum - firings_mean, 2) / num_steps);
     }
     dtime_mean = (dtime_mean * (num_steps - 1) + dtime) / num_steps;
     firings_mean = (firings_mean * (num_steps - 1) + firings_sum) / num_steps;
@@ -410,6 +413,7 @@ public:
 
   // statistics data structures
   int num_steps;
+  int census_step; // the value of num_steps at the last census
   double dtime_mean;
   double dtime_sd;
   double firings_mean;

@@ -11,7 +11,9 @@
 #'
 #' @param propensity `[character/formula]` A character or formula representation of the propensity function, written in C++.
 #' @param effect `[named integer vector]` The change in state caused by this reaction.
-#' @param name `[character]` A name for this reaction (Optional). May only contain characters matching `[A-Za-z0-9_]`.
+#'   The names of the states may only contain characters matching `[A-Za-z0-9_]` and may not start with a digit.
+#' @param name `[character]` A name for this reaction (Optional). May only contain characters matching `[A-Za-z0-9_]`
+#'   and may not start with a digit.
 #'
 #' @return `[SSA_reaction]` This object describes a single reaction as part of an SSA simulation. It contains the following member values:
 #'
@@ -44,16 +46,20 @@ reaction <- function(
   assert_that(
     is_integerish(effect),
     length(effect) > 0,
-    !is.null(names(effect)),
-    all(grepl("^[A-Za-z_0-9]+$", names(effect)))
+    !is.null(names(effect))
+  )
+  assert_that(
+    all(grepl("^[A-Za-z_][A-Za-z_0-9]*$", names(effect))),
+    msg = "The names of `effect` may only contain letters, digits and underscores, and may not start with a digit"
   )
 
   effect <- set_names(as.integer(effect), names(effect))
 
   # check name
+  assert_that(is_scalar_character(name))
   assert_that(
-    is_scalar_character(name),
-    is.na(name) || grepl("^[A-Za-z_0-9]+$", name)
+    is.na(name) || grepl("^[A-Za-z_][A-Za-z_0-9]*$", name),
+    msg = "`name` may only contain letters, digits and underscores, and may not start with a digit"
   )
 
   # return output

@@ -9,9 +9,11 @@ reaction(propensity, effect, name = NA_character_)
 \arguments{
 \item{propensity}{\verb{[character/formula]} A character or formula representation of the propensity function, written in C++.}
 
-\item{effect}{\verb{[named integer vector]} The change in state caused by this reaction.}
+\item{effect}{\verb{[named integer vector]} The change in state caused by this reaction.
+The names of the states may only contain characters matching \verb{[A-Za-z0-9_]} and may not start with a digit.}
 
-\item{name}{\verb{[character]} A name for this reaction (Optional). May only contain characters matching \verb{[A-Za-z0-9_]}.}
+\item{name}{\verb{[character]} A name for this reaction (Optional). May only contain characters matching \verb{[A-Za-z0-9_]}
+and may not start with a digit.}
 }
 \value{
 \verb{[SSA_reaction]} This object describes a single reaction as part of an SSA simulation. It contains the following member values:

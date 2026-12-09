@@ -8,7 +8,8 @@
 #' @param params `[named numeric]` Constants that are used in the propensity functions.
 #' @param buffer_ids `[character]` The order of any buffer calculations that are made as part of the propensity functions.
 #' @param hardcode_params `[logical]` Whether or not to hardcode the values of `params` in the compilation of the propensity functions.
-#'   Setting this to `TRUE` will result in a minor sacrifice in accuracy for a minor increase in performance.
+#'   Setting this to `TRUE` will result in a minor increase in performance. The values are then fixed when the reactions
+#'   are compiled: passing other values of `params` to [ssa()] afterwards has no effect on these reactions.
 #' @param fun_by `[integer]` Combine this number of propensity functions into one function.
 #' @param debug `[logical]` Whether to print the resulting C++ code before compiling.
 #'
@@ -24,7 +25,7 @@
 #' @importFrom stringr str_count str_replace_all str_extract_all str_replace str_split
 #' @importFrom Rcpp sourceCpp
 #' @importFrom dynutils safe_tempdir %all_in%
-#' @importFrom dplyr first last
+#' @importFrom dplyr first
 #' @importFrom readr write_lines
 #' @importFrom RcppXPtrUtils cppXPtr
 #' @importFrom Matrix sparseMatrix
@@ -91,6 +92,16 @@ compile_reactions <- function(
     !any(duplicated(reaction_ids))
   )
 
+  # a name that starts with a digit cannot be told apart from a number in a propensity function
+  numeric_ids <- grep("^[0-9]", c(state_ids, names(params), buffer_ids), value = TRUE)
+  assert_that(
+    length(numeric_ids) == 0,
+    msg = paste0(
+      "Names of states, parameters and buffers may not start with a digit: ",
+      paste0("'", numeric_ids, "'", collapse = ", ")
+    )
+  )
+
   # create nu sparse matrix
   state_change_df <- map_df(seq_along(reactions), function(j) {
     reac <- reactions[[j]]
@@ -113,9 +124,11 @@ compile_reactions <- function(
     propensity_funs[[i]] <- gsub("(.*; *)?([^;]*)", paste0("\\1", reaction_ids[[i]], " = \\2"), propensity_funs[[i]])
   }
 
-  # preprocess propensity functions
-  variable_names <- propensity_funs %>% str_extract_all("[A-Za-z_0-9]* *=") %>% map(function(x) str_replace_all(x, "[ =]", ""))
-  reaction_ids <- variable_names %>% map_chr(last)
+  # find the variables that the propensity functions assign a value to: an identifier
+  # followed by a single `=`. The `=` in `==`, `<=`, `>=` and `!=` is not an assignment.
+  variable_names <- propensity_funs %>%
+    str_extract_all("[A-Za-z_][A-Za-z_0-9]* *=(?!=)") %>%
+    map(function(x) str_replace_all(x, "[ =]", ""))
 
   buffer_usages <- map_int(variable_names, length) - 1
   if (is.null(buffer_ids)) {
@@ -126,10 +139,11 @@ compile_reactions <- function(
   }
   buffer_size <- length(buffer_ids)
 
-  # split propensity functions into words and non-words
+  # split propensity functions into words and non-words.
+  # A letter inside a number (as in `1e-3`, `2.5E3` or `10L`) does not start a word.
   prop_split <-
     paste0(propensity_funs, ";", collapse = "") %>%
-    str_replace_all("([A-Za-z][A-Za-z0-9_]*)", " \\1 ") %>%
+    str_replace_all("(?<![A-Za-z0-9_.])([A-Za-z_][A-Za-z0-9_]*)", " \\1 ") %>%
     str_split(" ") %>%
     first() %>%
     discard(~ . == "")
@@ -202,7 +216,7 @@ compile_reactions <- function(
     rcpp_codes,
     RcppXPtrUtils::cppXPtr,
     cacheDir = tmpdir,
-    includes = if (hardcode_params) paste0("#define CONST_", names(params), " ", params, "\n", collapse = "") else character()
+    includes = if (hardcode_params) define_params(params) else character()
   )
 
   # return output
@@ -216,4 +230,24 @@ compile_reactions <- function(
   )
   class(l) <- "SSA_reactions"
   l
+}
+
+# C++ macros that replace the parameters by their values, for `hardcode_params = TRUE`.
+#
+# The values are written as floating point literals with 17 significant digits. A whole number
+# written as `1` would be an integer in C++, and `k / K` an integer division, and fewer digits
+# would not give back the same double. The parentheses keep a negative value in one piece.
+define_params <- function(params) {
+  if (length(params) == 0) {
+    return(character())
+  }
+
+  values <- as.numeric(params)
+  literals <- sprintf("%.16e", values)
+  literals[is.na(values)] <- "NA_REAL"
+  literals[is.nan(values)] <- "R_NaN"
+  literals[which(values == Inf)] <- "R_PosInf"
+  literals[which(values == -Inf)] <- "R_NegInf"
+
+  paste0("#define CONST_", names(params), " (", literals, ")\n", collapse = "")
 }
