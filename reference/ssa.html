@@ -181,7 +181,11 @@ simulation is allowed to run for before terminated.</p></dd>
 <li><p><code>$firings_mean</code>: The mean number of firings per step.</p></li>
 <li><p><code>$firings_sd</code>: The standard deviation of the number of firings.</p></li>
 </ul></li>
-</ul></div>
+</ul><p>A warning is given when the simulation ends before <code>final_time</code> because a propensity became negative,
+because a state became negative while <code>stop_on_neg_state</code> is <code>TRUE</code>, or because <code>max_walltime</code> was reached.
+The output then only covers the time up to that point. There is no warning when the simulation ends
+early because none of the reactions can fire any more.</p>
+    </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>Substantial improvements in speed and accuracy can be obtained by

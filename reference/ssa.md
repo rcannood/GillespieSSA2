@@ -166,6 +166,13 @@ Returns a list containing the output of the simulation:
 
   - `$firings_sd`: The standard deviation of the number of firings.
 
+A warning is given when the simulation ends before `final_time` because
+a propensity became negative, because a state became negative while
+`stop_on_neg_state` is `TRUE`, or because `max_walltime` was reached.
+The output then only covers the time up to that point. There is no
+warning when the simulation ends early because none of the reactions can
+fire any more.
+
 ## Details
 
 Substantial improvements in speed and accuracy can be obtained by
