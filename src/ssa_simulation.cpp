@@ -159,7 +159,7 @@ public:
 
     while (
         sim_time < final_time &&
-          (walltime_curr - walltime_start) / 1000000000 < max_walltime &&
+          (walltime_curr - walltime_start) / 1000000000.0 < max_walltime &&
           !negative_propensity &&
           !all_zero_propensity &&
           (!negative_state || !stop_on_neg_state)
@@ -221,12 +221,12 @@ public:
     return DataFrame::create(
       _["method"] = ssa_alg->name,
       _["sim_name"] = sim_name,
-      _["sim_time_exceeded"] = sim_time > final_time,
+      _["sim_time_exceeded"] = sim_time >= final_time,
       _["all_zero_state"] = all_zero_state,
       _["negative_state"] = negative_state,
       _["all_zero_propensity"] = all_zero_propensity,
       _["negative_propensity"] = negative_propensity,
-      _["walltime_exceeded"] = walltime_elapsed >= max_walltime,
+      _["walltime_exceeded"] = walltime_elapsed / 1000000000.0 >= max_walltime,
       _["walltime_elapsed"] = walltime_elapsed / 1000000000.0,
       _["num_steps"] = num_steps,
       _["dtime_mean"] = dtime_mean,
@@ -292,14 +292,16 @@ public:
     state += dstate;
     firings += dfirings;
 
-    // update statistics
-    int firings_sum = sum(dfirings);
+    // update statistics: running mean and standard deviation of the step size and of
+    // the number of firings per step (which is not a whole number for ode_em)
+    double firings_sum = sum(dfirings);
     if (num_steps == 1) {
       dtime_sd = 0;
       firings_sd = 0;
     } else {
-      dtime_sd = sqrt((num_steps - 2) / (num_steps - 1) * pow(dtime_sd, 2) + pow(dtime - dtime_mean, 2) / num_steps);
-      firings_sd = sqrt((num_steps - 2) / (num_steps - 1) * pow(firings_sd, 2) + pow(firings_sum - firings_mean, 2) / num_steps);
+      double shrink = (num_steps - 2.0) / (num_steps - 1.0);
+      dtime_sd = sqrt(shrink * pow(dtime_sd, 2) + pow(dtime - dtime_mean, 2) / num_steps);
+      firings_sd = sqrt(shrink * pow(firings_sd, 2) + pow(firings_sum - firings_mean, 2) / num_steps);
     }
     dtime_mean = (dtime_mean * (num_steps - 1) + dtime) / num_steps;
     firings_mean = (firings_mean * (num_steps - 1) + firings_sum) / num_steps;
