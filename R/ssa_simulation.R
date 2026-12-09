@@ -115,6 +115,11 @@ create_simulation <- function(
 #'   - `$firings_mean`: The mean number of firings per step.
 #'   - `$firings_sd`: The standard deviation of the number of firings.
 #'
+#' A warning is given when the simulation ends before `final_time` because a propensity became negative,
+#' because a state became negative while `stop_on_neg_state` is `TRUE`, or because `max_walltime` was reached.
+#' The output then only covers the time up to that point. There is no warning when the simulation ends
+#' early because none of the reactions can fire any more.
+#'
 #' @examples
 #' \donttest{
 #' initial_state <- c(prey = 1000, predators = 1000)
@@ -228,6 +233,7 @@ ssa <- dynutils::inherit_default_params(
     if (!return_simulator) {
       # run simulation
       sim$run()
+      warn_early_stop(sim)
 
       return_output(sim, initial_state, compiled_reactions)
     } else {
@@ -235,6 +241,40 @@ ssa <- dynutils::inherit_default_params(
     }
   }
 )
+
+# Warn if the simulation ended before its final time for a reason that makes the output
+# incomplete. Running out of reactions that can fire is not such a reason.
+warn_early_stop <- function(sim) {
+  if (sim$sim_time >= sim$final_time) {
+    return(invisible(FALSE))
+  }
+
+  # a negative state comes first: it usually makes a propensity negative as well
+  reason <-
+    if (sim$negative_state && sim$stop_on_neg_state) {
+      paste0(
+        "a state became negative. Use a smaller step, or set `stop_on_neg_state = FALSE` ",
+        "to replace negative values by 0 and continue."
+      )
+    } else if (sim$negative_propensity) {
+      "a propensity became negative. This points to a mistake in the propensity functions."
+    } else if (!sim$all_zero_propensity) {
+      paste0("the maximum wall time (`max_walltime`) of ", sim$max_walltime, " seconds was reached.")
+    } else {
+      NULL
+    }
+
+  if (is.null(reason)) {
+    return(invisible(FALSE))
+  }
+
+  warning(
+    "The simulation stopped at time ", signif(sim$sim_time, 6), " instead of ", sim$final_time,
+    " because ", reason,
+    call. = FALSE
+  )
+  invisible(TRUE)
+}
 
 return_output <- function(sim, initial_state, compiled_reactions) {
   output <- list(
