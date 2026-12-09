@@ -106,6 +106,7 @@ create_simulation <- function(
 #'   - `$all_zero_state`: Whether an extinction has occurred.
 #'   - `$negative_state`: Whether a negative state has occurred. If an SSA method other than `ssa_etl()` is used, this indicates a mistake in the provided reaction effects.
 #'   - `$all_zero_propensity`: Whether the simulation stopped because all propensity values are zero.
+#'   - `$nonfinite_propensity`: Whether the simulation stopped because a propensity value was infinite or not a number. If so, there is likely a mistake in the provided reaction propensity functions, such as a division by zero.
 #'   - `$negative_propensity`: Whether a negative propensity value has occurred. If so, there is likely a mistake in the provided reaction propensity functions.
 #'   - `$walltime_exceeded`: Whether the simulation stopped because the maximum execution time has been reached.
 #'   - `$walltime_elapsed`: The duration of the simulation.
@@ -115,8 +116,9 @@ create_simulation <- function(
 #'   - `$firings_mean`: The mean number of firings per step.
 #'   - `$firings_sd`: The standard deviation of the number of firings.
 #'
-#' A warning is given when the simulation ends before `final_time` because a propensity became negative,
-#' because a state became negative while `stop_on_neg_state` is `TRUE`, or because `max_walltime` was reached.
+#' A warning is given when the simulation ends before `final_time` because a propensity became negative
+#' or was not a finite number, because a state became negative while `stop_on_neg_state` is `TRUE`,
+#' or because `max_walltime` was reached.
 #' The output then only covers the time up to that point. There is no warning when the simulation ends
 #' early because none of the reactions can fire any more.
 #'
@@ -198,6 +200,15 @@ ssa <- dynutils::inherit_default_params(
       is_scalar_character(sim_name)
     )
 
+    assert_that(
+      all(is.finite(initial_state)),
+      msg = "`initial_state` may not contain missing or infinite values"
+    )
+    assert_that(
+      !anyNA(params),
+      msg = "`params` may not contain missing values"
+    )
+
     # compile propensity functions if this has not been done already
     compiled_reactions <-
       if (is.list(reactions) && !is(reactions, "SSA_reactions")) {
@@ -255,6 +266,11 @@ warn_early_stop <- function(sim) {
       paste0(
         "a state became negative. Use a smaller step, or set `stop_on_neg_state = FALSE` ",
         "to replace negative values by 0 and continue."
+      )
+    } else if (sim$nonfinite_propensity) {
+      paste0(
+        "a propensity was not a finite number, for instance because of a division by zero. ",
+        "This points to a mistake in the propensity functions."
       )
     } else if (sim$negative_propensity) {
       "a propensity became negative. This points to a mistake in the propensity functions."
