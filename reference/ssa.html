@@ -172,6 +172,7 @@ simulation is allowed to run for before terminated.</p></dd>
 <li><p><code>$all_zero_state</code>: Whether an extinction has occurred.</p></li>
 <li><p><code>$negative_state</code>: Whether a negative state has occurred. If an SSA method other than <code><a href="ssa_etl.html">ssa_etl()</a></code> is used, this indicates a mistake in the provided reaction effects.</p></li>
 <li><p><code>$all_zero_propensity</code>: Whether the simulation stopped because all propensity values are zero.</p></li>
+<li><p><code>$nonfinite_propensity</code>: Whether the simulation stopped because a propensity value was infinite or not a number. If so, there is likely a mistake in the provided reaction propensity functions, such as a division by zero.</p></li>
 <li><p><code>$negative_propensity</code>: Whether a negative propensity value has occurred. If so, there is likely a mistake in the provided reaction propensity functions.</p></li>
 <li><p><code>$walltime_exceeded</code>: Whether the simulation stopped because the maximum execution time has been reached.</p></li>
 <li><p><code>$walltime_elapsed</code>: The duration of the simulation.</p></li>
@@ -181,8 +182,9 @@ simulation is allowed to run for before terminated.</p></dd>
 <li><p><code>$firings_mean</code>: The mean number of firings per step.</p></li>
 <li><p><code>$firings_sd</code>: The standard deviation of the number of firings.</p></li>
 </ul></li>
-</ul><p>A warning is given when the simulation ends before <code>final_time</code> because a propensity became negative,
-because a state became negative while <code>stop_on_neg_state</code> is <code>TRUE</code>, or because <code>max_walltime</code> was reached.
+</ul><p>A warning is given when the simulation ends before <code>final_time</code> because a propensity became negative
+or was not a finite number, because a state became negative while <code>stop_on_neg_state</code> is <code>TRUE</code>,
+or because <code>max_walltime</code> was reached.
 The output then only covers the time up to that point. There is no warning when the simulation ends
 early because none of the reactions can fire any more.</p>
     </div>

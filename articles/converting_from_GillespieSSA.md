@@ -106,10 +106,12 @@ print(out$stats)
 
     ##   method                  sim_name sim_time_exceeded all_zero_state
     ## 1  exact Lotka predator-prey model              TRUE          FALSE
-    ##   negative_state all_zero_propensity negative_propensity walltime_exceeded
-    ## 1          FALSE               FALSE               FALSE             FALSE
-    ##   walltime_elapsed num_steps  dtime_mean     dtime_sd firings_mean firings_sd
-    ## 1        0.0193112     61805 3.23602e-05 3.468452e-05            1          0
+    ##   negative_state all_zero_propensity nonfinite_propensity negative_propensity
+    ## 1          FALSE               FALSE                FALSE               FALSE
+    ##   walltime_exceeded walltime_elapsed num_steps  dtime_mean     dtime_sd
+    ## 1             FALSE       0.02218014     61805 3.23602e-05 3.468452e-05
+    ##   firings_mean firings_sd
+    ## 1            1          0
 
 ``` r
 
