@@ -75,6 +75,7 @@ Returns a list containing the output of the simulation:
 \item \verb{$all_zero_state}: Whether an extinction has occurred.
 \item \verb{$negative_state}: Whether a negative state has occurred. If an SSA method other than \code{ssa_etl()} is used, this indicates a mistake in the provided reaction effects.
 \item \verb{$all_zero_propensity}: Whether the simulation stopped because all propensity values are zero.
+\item \verb{$nonfinite_propensity}: Whether the simulation stopped because a propensity value was infinite or not a number. If so, there is likely a mistake in the provided reaction propensity functions, such as a division by zero.
 \item \verb{$negative_propensity}: Whether a negative propensity value has occurred. If so, there is likely a mistake in the provided reaction propensity functions.
 \item \verb{$walltime_exceeded}: Whether the simulation stopped because the maximum execution time has been reached.
 \item \verb{$walltime_elapsed}: The duration of the simulation.
@@ -86,8 +87,9 @@ Returns a list containing the output of the simulation:
 }
 }
 
-A warning is given when the simulation ends before \code{final_time} because a propensity became negative,
-because a state became negative while \code{stop_on_neg_state} is \code{TRUE}, or because \code{max_walltime} was reached.
+A warning is given when the simulation ends before \code{final_time} because a propensity became negative
+or was not a finite number, because a state became negative while \code{stop_on_neg_state} is \code{TRUE},
+or because \code{max_walltime} was reached.
 The output then only covers the time up to that point. There is no warning when the simulation ends
 early because none of the reactions can fire any more.
 }
