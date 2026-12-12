@@ -76,6 +76,20 @@ A list of objects solely to be used by
 - `x[["hardcode_params"]]`: Whether the parameters were hard coded into
   the source code.\`
 
+## Details
+
+The propensity functions are compiled into a shared library, which stays
+loaded until the end of the R session. R can only load a limited number
+of shared libraries (see
+[`dyn.load()`](https://rdrr.io/r/base/dynload.html)), so reactions that
+were already compiled during the session are not compiled again:
+compiling the same reactions a second time, or passing them to
+[`ssa()`](https://rcannood.github.io/GillespieSSA2/reference/ssa.md)
+without precompiling them, reuses the first result. With
+`hardcode_params = TRUE` the values of the parameters are part of the
+compiled code, and every new set of values needs a shared library of its
+own.
+
 ## Examples
 
 ``` r

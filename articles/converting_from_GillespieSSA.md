@@ -109,7 +109,7 @@ print(out$stats)
     ##   negative_state all_zero_propensity nonfinite_propensity negative_propensity
     ## 1          FALSE               FALSE                FALSE               FALSE
     ##   walltime_exceeded walltime_elapsed num_steps  dtime_mean     dtime_sd
-    ## 1             FALSE       0.02218014     61805 3.23602e-05 3.468452e-05
+    ## 1             FALSE       0.01942083     61805 3.23602e-05 3.468452e-05
     ##   firings_mean firings_sd
     ## 1            1          0
 
