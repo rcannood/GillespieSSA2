@@ -194,6 +194,37 @@ and
 are not fool proof! Some tweaking might be required for a stochastic
 model to run appropriately.
 
+## Limitations
+
+- **Negative states.** A step of an approximate method can remove more
+  individuals than there are. With `stop_on_neg_state = TRUE` (the
+  default) the simulation stops when that happens. With
+  `stop_on_neg_state = FALSE` the negative values are set to 0 and the
+  simulation continues. Individuals are then created out of nothing, so
+  quantities that the reactions should conserve are no longer conserved.
+  `out$stats$negative_state` tells whether this happened. A smaller step
+  size makes it less likely.
+
+- **Zero propensities.** The simulation stops as soon as all
+  propensities are zero, because no reaction can fire any more. This
+  also happens when the propensity functions depend on `time` and would
+  have become positive again later on.
+
+- **Propensities that depend on time.** The propensities are calculated
+  after each step and are kept constant until the next one. With
+  [`ssa_exact()`](https://rcannood.github.io/GillespieSSA2/reference/ssa_exact.md),
+  the waiting time until the next reaction is therefore drawn with the
+  propensities at the time of the previous reaction, which is an
+  approximation when they change over time.
+
+- **Recorded times.** A census records the state after the first step
+  that reaches or passes the census time, together with the time of that
+  step. With
+  [`ssa_exact()`](https://rcannood.github.io/GillespieSSA2/reference/ssa_exact.md)
+  the recorded times are the times of reactions, which are a little
+  later than the multiples of `census_interval`, and the last step ends
+  after `final_time`.
+
 ## See also
 
 [GillespieSSA2](https://rcannood.github.io/GillespieSSA2/reference/GillespieSSA2.md)

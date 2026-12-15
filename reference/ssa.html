@@ -199,6 +199,28 @@ computational accuracy over computational speed.</p>
 Some tweaking might be required for a stochastic model to run appropriately.</p>
     </div>
     <div class="section level2">
+    <h2 id="limitations">Limitations<a class="anchor" aria-label="anchor" href="#limitations"></a></h2>
+
+
+<ul><li><p><strong>Negative states.</strong> A step of an approximate method can remove more individuals than there are.
+With <code>stop_on_neg_state = TRUE</code> (the default) the simulation stops when that happens.
+With <code>stop_on_neg_state = FALSE</code> the negative values are set to 0 and the simulation continues.
+Individuals are then created out of nothing, so quantities that the reactions should conserve
+are no longer conserved. <code>out$stats$negative_state</code> tells whether this happened.
+A smaller step size makes it less likely.</p></li>
+<li><p><strong>Zero propensities.</strong> The simulation stops as soon as all propensities are zero, because no
+reaction can fire any more. This also happens when the propensity functions depend on <code>time</code>
+and would have become positive again later on.</p></li>
+<li><p><strong>Propensities that depend on time.</strong> The propensities are calculated after each step and are
+kept constant until the next one. With <code><a href="ssa_exact.html">ssa_exact()</a></code>, the waiting time until the next reaction
+is therefore drawn with the propensities at the time of the previous reaction, which is an
+approximation when they change over time.</p></li>
+<li><p><strong>Recorded times.</strong> A census records the state after the first step that reaches or passes the
+census time, together with the time of that step. With <code><a href="ssa_exact.html">ssa_exact()</a></code> the recorded times are
+the times of reactions, which are a little later than the multiples of <code>census_interval</code>, and
+the last step ends after <code>final_time</code>.</p></li>
+</ul></div>
+    <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><a href="GillespieSSA2.html">GillespieSSA2</a> for a high level explanation of the package</p></div>
     </div>
