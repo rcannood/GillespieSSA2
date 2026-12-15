@@ -125,12 +125,6 @@ out <-
 
 plot_ssa(out)
 #> Loading required namespace: ggplot2
-#> Warning: `aes_string()` was deprecated in ggplot2 3.0.0.
-#> ℹ Please use tidy evaluation idioms with `aes()`.
-#> ℹ See also `vignette("ggplot2-in-packages")` for more information.
-#> ℹ The deprecated feature was likely used in the GillespieSSA2 package.
-#>   Please report the issue at
-#>   <https://github.com/rcannood/GillespieSSA2/issues>.
 
 # }
 ```

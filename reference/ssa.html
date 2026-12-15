@@ -74,7 +74,7 @@ check out the corresponding vignette:
 <span>  <span class="va">initial_state</span>,</span>
 <span>  <span class="va">reactions</span>,</span>
 <span>  <span class="va">final_time</span>,</span>
-<span>  params <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>,</span>
 <span>  method <span class="op">=</span> <span class="fu"><a href="ssa_exact.html">ssa_exact</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  census_interval <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  stop_on_neg_state <span class="op">=</span> <span class="cn">TRUE</span>,</span>
@@ -106,7 +106,8 @@ check out the corresponding vignette:
 
 
 <dt id="arg-params">params<a class="anchor" aria-label="anchor" href="#arg-params"></a></dt>
-<dd><p><code>[named numeric vector]</code> Constant parameters to be used in the propensity functions.</p></dd>
+<dd><p><code>[named numeric vector]</code> Constant parameters to be used in the propensity functions.
+Can be left out if the propensity functions do not use any parameters.</p></dd>
 
 
 <dt id="arg-method">method<a class="anchor" aria-label="anchor" href="#arg-method"></a></dt>

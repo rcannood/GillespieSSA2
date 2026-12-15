@@ -15,7 +15,7 @@ ssa(
   initial_state,
   reactions,
   final_time,
-  params = NULL,
+  params = numeric(0),
   method = ssa_exact(),
   census_interval = 0,
   stop_on_neg_state = TRUE,
@@ -49,7 +49,8 @@ ssa(
 - params:
 
   `[named numeric vector]` Constant parameters to be used in the
-  propensity functions.
+  propensity functions. Can be left out if the propensity functions do
+  not use any parameters.
 
 - method:
 
