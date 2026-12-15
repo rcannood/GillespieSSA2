@@ -70,6 +70,16 @@ plot_ssa(out)
 
     ## Loading required namespace: ggplot2
 
+    ## Warning: `aes_string()` was deprecated in ggplot2 3.0.0.
+    ## ℹ Please use tidy evaluation idioms with `aes()`.
+    ## ℹ See also `vignette("ggplot2-in-packages")` for more information.
+    ## ℹ The deprecated feature was likely used in the GillespieSSA2 package.
+    ##   Please report the issue at
+    ##   <https://github.com/rcannood/GillespieSSA2/issues>.
+    ## This warning is displayed once per session.
+    ## Call `lifecycle::last_lifecycle_warnings()` to see where this warning was
+    ## generated.
+
 ![](converting_from_GillespieSSA_files/figure-html/gssa2-1.png)
 
 However, if you want to use the GillespieSSA1 objects directly, you can
@@ -96,12 +106,10 @@ print(out$stats)
 
     ##   method                  sim_name sim_time_exceeded all_zero_state
     ## 1  exact Lotka predator-prey model              TRUE          FALSE
-    ##   negative_state all_zero_propensity nonfinite_propensity negative_propensity
-    ## 1          FALSE               FALSE                FALSE               FALSE
-    ##   walltime_exceeded walltime_elapsed num_steps  dtime_mean     dtime_sd
-    ## 1             FALSE       0.01299284     61805 3.23602e-05 3.468452e-05
-    ##   firings_mean firings_sd
-    ## 1            1          0
+    ##   negative_state all_zero_propensity negative_propensity walltime_exceeded
+    ## 1          FALSE               FALSE               FALSE             FALSE
+    ##   walltime_elapsed num_steps  dtime_mean     dtime_sd firings_mean firings_sd
+    ## 1       0.01708711     61805 3.23602e-05 1.378919e-08            1          0
 
 ``` r
 

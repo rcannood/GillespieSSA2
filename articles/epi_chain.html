@@ -67,7 +67,7 @@
       <h1>SIRS metapopulation model</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/rcannood/GillespieSSA2/blob/master/vignettes/epi_chain.Rmd" class="external-link"><code>vignettes/epi_chain.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/rcannood/GillespieSSA2/blob/0.3.0/vignettes/epi_chain.Rmd" class="external-link"><code>vignettes/epi_chain.Rmd</code></a></small>
       <div class="d-none name"><code>epi_chain.Rmd</code></div>
     </div>
 
@@ -153,9 +153,18 @@ patchsize of 500 individuals),</p>
 <span><span class="op">)</span> </span>
 <span><span class="fu"><a href="../reference/plot_ssa.html">plot_ssa</a></span><span class="op">(</span><span class="va">out</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## Loading required namespace: ggplot2</span></span></code></pre>
+<pre><code><span><span class="co">## Warning: `aes_string()` was deprecated in ggplot2 3.0.0.</span></span>
+<span><span class="co">## <span style="color: #00BBBB;">ℹ</span> Please use tidy evaluation idioms with `aes()`.</span></span>
+<span><span class="co">## <span style="color: #00BBBB;">ℹ</span> See also `vignette("ggplot2-in-packages")` for more information.</span></span>
+<span><span class="co">## <span style="color: #00BBBB;">ℹ</span> The deprecated feature was likely used in the <span style="color: #0000BB;">GillespieSSA2</span> package.</span></span>
+<span><span class="co">##   Please report the issue at</span></span>
+<span><span class="co">##   <span style="color: #0000BB; font-style: italic;">&lt;https://github.com/rcannood/GillespieSSA2/issues&gt;</span>.</span></span>
+<span><span class="co">## <span style="color: #555555;">This warning is displayed once per session.</span></span></span>
+<span><span class="co">## <span style="color: #555555;">Call `lifecycle::last_lifecycle_warnings()` to see where this warning was</span></span></span>
+<span><span class="co">## <span style="color: #555555;">generated.</span></span></span></code></pre>
 <p><img src="epi_chain_files/figure-html/exact-1.png" class="r-plt" alt="" width="576"></p>
 <p>Run simulations with the Explict tau-leap method</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">out</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ssa.html">ssa</a></span><span class="op">(</span></span>
 <span>  initial_state <span class="op">=</span> <span class="va">initial_state</span>,</span>
@@ -168,7 +177,7 @@ patchsize of 500 individuals),</p>
 <span><span class="fu"><a href="../reference/plot_ssa.html">plot_ssa</a></span><span class="op">(</span><span class="va">out</span><span class="op">)</span></span></code></pre></div>
 <p><img src="epi_chain_files/figure-html/etl-1.png" class="r-plt" alt="" width="576"></p>
 <p>Run simulations with the Binomial tau-leap method</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">out</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ssa.html">ssa</a></span><span class="op">(</span></span>
 <span>  initial_state <span class="op">=</span> <span class="va">initial_state</span>,</span>

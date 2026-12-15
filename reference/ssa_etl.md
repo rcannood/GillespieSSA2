@@ -15,7 +15,7 @@ ssa_etl(tau = 0.3)
 
 - tau:
 
-  the step-size (default 0.3). Must be larger than 0.
+  the step-size (default 0.3).
 
 ## Value
 
