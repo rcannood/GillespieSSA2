@@ -2,7 +2,7 @@
 #' @importFrom methods new
 create_simulation <- function(
   compiled_reactions,
-  params = NULL,
+  params = numeric(0),
   method_ptr = ssa_exact()$factory(),
   initial_state,
   census_interval = 0,
@@ -72,6 +72,7 @@ create_simulation <- function(
 #' @param reactions A list of reactions, see [reaction()].
 #' @param final_time `[numeric]` The final simulation time.
 #' @param params `[named numeric vector]` Constant parameters to be used in the propensity functions.
+#'   Can be left out if the propensity functions do not use any parameters.
 #' @param method `[ssa_method]`] Which SSA algorithm to use. Must be one of: [ssa_exact()],
 #'   [ssa_btl()], or [ssa_etl()].
 #' @param census_interval `[numeric]` The approximate interval between recording the state of the system.

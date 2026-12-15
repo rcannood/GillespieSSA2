@@ -8,7 +8,7 @@ ssa(
   initial_state,
   reactions,
   final_time,
-  params = NULL,
+  params = numeric(0),
   method = ssa_exact(),
   census_interval = 0,
   stop_on_neg_state = TRUE,
@@ -29,7 +29,8 @@ ssa(
 
 \item{final_time}{\verb{[numeric]} The final simulation time.}
 
-\item{params}{\verb{[named numeric vector]} Constant parameters to be used in the propensity functions.}
+\item{params}{\verb{[named numeric vector]} Constant parameters to be used in the propensity functions.
+Can be left out if the propensity functions do not use any parameters.}
 
 \item{method}{\verb{[ssa_method]}] Which SSA algorithm to use. Must be one of: \code{\link[=ssa_exact]{ssa_exact()}},
 \code{\link[=ssa_btl]{ssa_btl()}}, or \code{\link[=ssa_etl]{ssa_etl()}}.}

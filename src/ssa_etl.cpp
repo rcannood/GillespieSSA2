@@ -21,7 +21,8 @@ public:
   ) {
     RNGScope rngScope;
 
-    int k;
+    // the number of firings is a whole number, but it can be larger than what fits in an int
+    double k;
     int i, j;
 
     for (j = 0; j < propensity.size(); j++) {
