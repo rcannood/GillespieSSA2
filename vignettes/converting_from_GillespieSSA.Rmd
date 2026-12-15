@@ -15,7 +15,11 @@ rmarkdown::render("vignettes/converting_from_GillespieSSA.Rmd", output_format = 
 ```{r, setseed, echo=FALSE}
 set.seed(1)
 knitr::opts_chunk$set(fig.width = 6, fig.height = 4)
-if("package:GillespieSSA2" %in% search()) detach("package:GillespieSSA2", unload=TRUE) 
+if("package:GillespieSSA2" %in% search()) detach("package:GillespieSSA2", unload=TRUE)
+
+# GillespieSSA is only suggested. Without it, the chunk 'gssa1' only defines the
+# objects (expressions 2 to 7) that the chunk 'port' uses.
+has_gillespiessa <- requireNamespace("GillespieSSA", quietly = TRUE)
 ```
 
 In this vignette, we will show how to upgrade the Lotka-predator-prey model from
@@ -25,7 +29,7 @@ GillespieSSA to GillespieSSA2. First, have a look at the GillespieSSA vignette:
 * `vignette("lotka_predator_prey", package = "GillespieSSA")`
 
 The model consists of the following objects:
-```{r gssa1}
+```{r gssa1, eval = if (has_gillespiessa) TRUE else 2:7}
 library(GillespieSSA)
 parms <- c(c1 = 10, c2 = .01, c3 = 10)
 tf <- 2                                        # Final time
