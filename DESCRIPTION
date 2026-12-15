@@ -1,7 +1,7 @@
 Type: Package
 Package: GillespieSSA2
 Title: Gillespie's Stochastic Simulation Algorithm for Impatient People
-Version: 0.3.0
+Version: 0.4.0
 Authors@R: 
     c(person(given = "Robrecht",
              family = "Cannoodt",
@@ -37,7 +37,7 @@ Imports:
     readr,
     rlang (>= 1.0.0),
     stringr,
-    tidyr
+    tidyr (>= 1.0.0)
 Suggests: 
     covr,
     ggplot2,

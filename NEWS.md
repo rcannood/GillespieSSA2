@@ -1,3 +1,66 @@
+# GillespieSSA2 0.4.0
+
+Several fixes change the results of simulations: `ssa_btl()`, `ode_em()` with
+`noise_strength > 0`, hardcoded parameters with whole-number values, and the last
+row of every simulation that does not end on a census.
+
+* BUG FIX `compile_reactions()`: Compile all propensity functions into one shared
+  library, and reuse reactions that were already compiled during the session.
+  Calling `ssa()` many times in one session no longer fails with "maximal number
+  of DLLs reached" (fixes #9 and #12). The dependency on RcppXPtrUtils is removed.
+
+* BUG FIX `ssa_btl()`: Limit the number of firings of a reaction to what its
+  reactants can supply and draw it from a binomial distribution, as in
+  Chatterjee et al. (2005). Previously the firings were drawn from an unbounded
+  Poisson distribution, which could drive states negative.
+
+* BUG FIX `ode_em()`: Scale the noise with `sqrt(tau)` instead of `tau`, so the
+  spread of a trajectory no longer depends on the step size.
+
+* BUG FIX `compile_reactions()`: Comparison operators (`==`, `<=`, `>=`, `!=`)
+  in a propensity function are no longer taken for an assignment. Such a reaction
+  used to compile but never fire.
+
+* BUG FIX `compile_reactions()`: Keep numbers such as `1e-3`, `1e+05` and `10L`
+  in propensity functions intact. States and parameters whose name starts with
+  a digit are rejected.
+
+* BUG FIX `compile_reactions()`: With `hardcode_params = TRUE`, write parameters as
+  floating point literals, so that a whole-number value is not used in an integer
+  division. `Inf`, `-Inf` and `NaN` can be hardcoded.
+
+* BUG FIX `ssa()`: Fix `dtime_sd`, `firings_mean`, `firings_sd`,
+  `walltime_exceeded` and `sim_time_exceeded` in `out$stats`, and apply
+  `max_walltime` with sub-second precision.
+
+* BUG FIX `ssa()`: Stop a simulation when a propensity is `NaN` or infinite,
+  reported as `nonfinite_propensity` in `out$stats`. Missing or infinite values in
+  `initial_state` and missing values in `params` are rejected.
+
+* BUG FIX `ssa_etl()`: Count the firings per step as a double, so that a large
+  number of firings no longer overflows.
+
+* BUG FIX `ssa_etl()` and `ode_em()`: Reject a step size `tau` that is not positive.
+  The simulation never ended.
+
+* BUG FIX `ssa()`: `params` can be left out.
+
+* BUG FIX `plot_ssa()`: Plotting propensities and firings together no longer fails.
+
+* MINOR CHANGE `ssa()`: Warn when a simulation stops before `final_time`, with
+  the time and the reason.
+
+* MINOR CHANGE `ssa()`: Add the state in which the simulation ends as the last row
+  of the output, and the firings since the last census.
+
+* MINOR CHANGE `plot_ssa()`: Use `pivot_longer()` and `.data` instead of the
+  superseded `gather()` and deprecated `aes_string()`.
+
+* MINOR CHANGE: Use `bibentry()` in CITATION.
+
+* DOCUMENTATION: Add a section "Limitations" to `?ssa`, and document `tau` and
+  `noise_strength` in `?ode_em`.
+
 # GillespieSSA2 0.3.0
 
 * MINOR CHANGE: Add `debug` parameter to print out propensity functions before compiling.
