@@ -1,5 +1,110 @@
 # Changelog
 
+## GillespieSSA2 0.4.0
+
+Several fixes change the results of simulations:
+[`ssa_btl()`](https://rcannood.github.io/GillespieSSA2/reference/ssa_btl.md),
+[`ode_em()`](https://rcannood.github.io/GillespieSSA2/reference/ode_em.md)
+with `noise_strength > 0`, hardcoded parameters with whole-number
+values, and the last row of every simulation that does not end on a
+census.
+
+- BUG FIX
+  [`compile_reactions()`](https://rcannood.github.io/GillespieSSA2/reference/compile_reactions.md):
+  Compile all propensity functions into one shared library, and reuse
+  reactions that were already compiled during the session. Calling
+  [`ssa()`](https://rcannood.github.io/GillespieSSA2/reference/ssa.md)
+  many times in one session no longer fails with “maximal number of DLLs
+  reached” (fixes
+  [\#9](https://github.com/rcannood/GillespieSSA2/issues/9) and
+  [\#12](https://github.com/rcannood/GillespieSSA2/issues/12)). The
+  dependency on RcppXPtrUtils is removed.
+
+- BUG FIX
+  [`ssa_btl()`](https://rcannood.github.io/GillespieSSA2/reference/ssa_btl.md):
+  Limit the number of firings of a reaction to what its reactants can
+  supply and draw it from a binomial distribution, as in Chatterjee et
+  al. (2005). Previously the firings were drawn from an unbounded
+  Poisson distribution, which could drive states negative.
+
+- BUG FIX
+  [`ode_em()`](https://rcannood.github.io/GillespieSSA2/reference/ode_em.md):
+  Scale the noise with `sqrt(tau)` instead of `tau`, so the spread of a
+  trajectory no longer depends on the step size.
+
+- BUG FIX
+  [`compile_reactions()`](https://rcannood.github.io/GillespieSSA2/reference/compile_reactions.md):
+  Comparison operators (`==`, `<=`, `>=`, `!=`) in a propensity function
+  are no longer taken for an assignment. Such a reaction used to compile
+  but never fire.
+
+- BUG FIX
+  [`compile_reactions()`](https://rcannood.github.io/GillespieSSA2/reference/compile_reactions.md):
+  Keep numbers such as `1e-3`, `1e+05` and `10L` in propensity functions
+  intact. States and parameters whose name starts with a digit are
+  rejected.
+
+- BUG FIX
+  [`compile_reactions()`](https://rcannood.github.io/GillespieSSA2/reference/compile_reactions.md):
+  With `hardcode_params = TRUE`, write parameters as floating point
+  literals, so that a whole-number value is not used in an integer
+  division. `Inf`, `-Inf` and `NaN` can be hardcoded.
+
+- BUG FIX
+  [`ssa()`](https://rcannood.github.io/GillespieSSA2/reference/ssa.md):
+  Fix `dtime_sd`, `firings_mean`, `firings_sd`, `walltime_exceeded` and
+  `sim_time_exceeded` in `out$stats`, and apply `max_walltime` with
+  sub-second precision.
+
+- BUG FIX
+  [`ssa()`](https://rcannood.github.io/GillespieSSA2/reference/ssa.md):
+  Stop a simulation when a propensity is `NaN` or infinite, reported as
+  `nonfinite_propensity` in `out$stats`. Missing or infinite values in
+  `initial_state` and missing values in `params` are rejected.
+
+- BUG FIX
+  [`ssa_etl()`](https://rcannood.github.io/GillespieSSA2/reference/ssa_etl.md):
+  Count the firings per step as a double, so that a large number of
+  firings no longer overflows.
+
+- BUG FIX
+  [`ssa_etl()`](https://rcannood.github.io/GillespieSSA2/reference/ssa_etl.md)
+  and
+  [`ode_em()`](https://rcannood.github.io/GillespieSSA2/reference/ode_em.md):
+  Reject a step size `tau` that is not positive. The simulation never
+  ended.
+
+- BUG FIX
+  [`ssa()`](https://rcannood.github.io/GillespieSSA2/reference/ssa.md):
+  `params` can be left out.
+
+- BUG FIX
+  [`plot_ssa()`](https://rcannood.github.io/GillespieSSA2/reference/plot_ssa.md):
+  Plotting propensities and firings together no longer fails.
+
+- MINOR CHANGE
+  [`ssa()`](https://rcannood.github.io/GillespieSSA2/reference/ssa.md):
+  Warn when a simulation stops before `final_time`, with the time and
+  the reason.
+
+- MINOR CHANGE
+  [`ssa()`](https://rcannood.github.io/GillespieSSA2/reference/ssa.md):
+  Add the state in which the simulation ends as the last row of the
+  output, and the firings since the last census.
+
+- MINOR CHANGE
+  [`plot_ssa()`](https://rcannood.github.io/GillespieSSA2/reference/plot_ssa.md):
+  Use `pivot_longer()` and `.data` instead of the superseded `gather()`
+  and deprecated `aes_string()`.
+
+- MINOR CHANGE: Use
+  [`bibentry()`](https://rdrr.io/r/utils/bibentry.html) in CITATION.
+
+- DOCUMENTATION: Add a section “Limitations” to
+  [`?ssa`](https://rcannood.github.io/GillespieSSA2/reference/ssa.md),
+  and document `tau` and `noise_strength` in
+  [`?ode_em`](https://rcannood.github.io/GillespieSSA2/reference/ode_em.md).
+
 ## GillespieSSA2 0.3.0
 
 CRAN release: 2023-01-23

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">GillespieSSA2</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -45,6 +45,27 @@
       <small>Source: <a href="https://github.com/rcannood/GillespieSSA2/blob/master/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.4.0" id="gillespiessa2-040">GillespieSSA2 0.4.0<a class="anchor" aria-label="anchor" href="#gillespiessa2-040"></a></h2>
+<p>Several fixes change the results of simulations: <code><a href="../reference/ssa_btl.html">ssa_btl()</a></code>, <code><a href="../reference/ode_em.html">ode_em()</a></code> with <code>noise_strength &gt; 0</code>, hardcoded parameters with whole-number values, and the last row of every simulation that does not end on a census.</p>
+<ul><li><p>BUG FIX <code><a href="../reference/compile_reactions.html">compile_reactions()</a></code>: Compile all propensity functions into one shared library, and reuse reactions that were already compiled during the session. Calling <code><a href="../reference/ssa.html">ssa()</a></code> many times in one session no longer fails with “maximal number of DLLs reached” (fixes <a href="https://github.com/rcannood/GillespieSSA2/issues/9" class="external-link">#9</a> and <a href="https://github.com/rcannood/GillespieSSA2/issues/12" class="external-link">#12</a>). The dependency on RcppXPtrUtils is removed.</p></li>
+<li><p>BUG FIX <code><a href="../reference/ssa_btl.html">ssa_btl()</a></code>: Limit the number of firings of a reaction to what its reactants can supply and draw it from a binomial distribution, as in Chatterjee et al. (2005). Previously the firings were drawn from an unbounded Poisson distribution, which could drive states negative.</p></li>
+<li><p>BUG FIX <code><a href="../reference/ode_em.html">ode_em()</a></code>: Scale the noise with <code>sqrt(tau)</code> instead of <code>tau</code>, so the spread of a trajectory no longer depends on the step size.</p></li>
+<li><p>BUG FIX <code><a href="../reference/compile_reactions.html">compile_reactions()</a></code>: Comparison operators (<code>==</code>, <code>&lt;=</code>, <code>&gt;=</code>, <code>!=</code>) in a propensity function are no longer taken for an assignment. Such a reaction used to compile but never fire.</p></li>
+<li><p>BUG FIX <code><a href="../reference/compile_reactions.html">compile_reactions()</a></code>: Keep numbers such as <code>1e-3</code>, <code>1e+05</code> and <code>10L</code> in propensity functions intact. States and parameters whose name starts with a digit are rejected.</p></li>
+<li><p>BUG FIX <code><a href="../reference/compile_reactions.html">compile_reactions()</a></code>: With <code>hardcode_params = TRUE</code>, write parameters as floating point literals, so that a whole-number value is not used in an integer division. <code>Inf</code>, <code>-Inf</code> and <code>NaN</code> can be hardcoded.</p></li>
+<li><p>BUG FIX <code><a href="../reference/ssa.html">ssa()</a></code>: Fix <code>dtime_sd</code>, <code>firings_mean</code>, <code>firings_sd</code>, <code>walltime_exceeded</code> and <code>sim_time_exceeded</code> in <code>out$stats</code>, and apply <code>max_walltime</code> with sub-second precision.</p></li>
+<li><p>BUG FIX <code><a href="../reference/ssa.html">ssa()</a></code>: Stop a simulation when a propensity is <code>NaN</code> or infinite, reported as <code>nonfinite_propensity</code> in <code>out$stats</code>. Missing or infinite values in <code>initial_state</code> and missing values in <code>params</code> are rejected.</p></li>
+<li><p>BUG FIX <code><a href="../reference/ssa_etl.html">ssa_etl()</a></code>: Count the firings per step as a double, so that a large number of firings no longer overflows.</p></li>
+<li><p>BUG FIX <code><a href="../reference/ssa_etl.html">ssa_etl()</a></code> and <code><a href="../reference/ode_em.html">ode_em()</a></code>: Reject a step size <code>tau</code> that is not positive. The simulation never ended.</p></li>
+<li><p>BUG FIX <code><a href="../reference/ssa.html">ssa()</a></code>: <code>params</code> can be left out.</p></li>
+<li><p>BUG FIX <code><a href="../reference/plot_ssa.html">plot_ssa()</a></code>: Plotting propensities and firings together no longer fails.</p></li>
+<li><p>MINOR CHANGE <code><a href="../reference/ssa.html">ssa()</a></code>: Warn when a simulation stops before <code>final_time</code>, with the time and the reason.</p></li>
+<li><p>MINOR CHANGE <code><a href="../reference/ssa.html">ssa()</a></code>: Add the state in which the simulation ends as the last row of the output, and the firings since the last census.</p></li>
+<li><p>MINOR CHANGE <code><a href="../reference/plot_ssa.html">plot_ssa()</a></code>: Use <code>pivot_longer()</code> and <code>.data</code> instead of the superseded <code>gather()</code> and deprecated <code>aes_string()</code>.</p></li>
+<li><p>MINOR CHANGE: Use <code><a href="https://rdrr.io/r/utils/bibentry.html" class="external-link">bibentry()</a></code> in CITATION.</p></li>
+<li><p>DOCUMENTATION: Add a section “Limitations” to <code><a href="../reference/ssa.html">?ssa</a></code>, and document <code>tau</code> and <code>noise_strength</code> in <code><a href="../reference/ode_em.html">?ode_em</a></code>.</p></li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.3.0" id="gillespiessa2-030">GillespieSSA2 0.3.0<a class="anchor" aria-label="anchor" href="#gillespiessa2-030"></a></h2><p class="text-muted">CRAN release: 2023-01-23</p>
 <ul><li><p>MINOR CHANGE: Add <code>debug</code> parameter to print out propensity functions before compiling.</p></li>
