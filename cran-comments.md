@@ -1,46 +1,33 @@
-# GillespieSSA2 0.3.0
+# GillespieSSA2 0.4.0
 
-* MINOR CHANGE: Add `debug` parameter to print out propensity functions before compiling.
+This release fixes several bugs in the simulation methods (see NEWS.md). One of
+them made R fail with "maximal number of DLLs reached" when `ssa()` was called
+several hundred times in one session; the propensity functions are now compiled
+into one shared library and reused within a session.
 
-* MINOR CHANGE: Add spaces between terms in the reaction propensity C++ code to 
-  avoid pasting together important key words (e.g. `if` and `else`).
-  
+It also removes the dependency on RcppXPtrUtils, and uses `bibentry()` instead of
+`citEntry()` in CITATION, which fixes the NOTE on the current CRAN check results.
+
 ## Test environments
-* local Fedora install (R release)
-* ubuntu 20.04 (with Github Actions; oldrelease, release, devel)
-* Mac OS X (with Github Actions; R release)
-* Windows (with Github Actions; R release)
-* win-builder (oldrelease, release, devel)
+
+* local Fedora Linux 45, R 4.6.2
+* GitHub Actions: ubuntu-latest (R-devel, R-release, R-oldrel-1),
+  macos-latest (R-release), windows-latest (R-release)
+* win-builder (R-devel)
 
 ## R CMD check results
 
-```
-── R CMD check results ─────────────── GillespieSSA2 0.3.0 ────
-Duration: 2m 43.7s
-
-❯ checking installed package size ... NOTE
-    installed size is  6.7Mb
-    sub-directories of 1Mb or more:
-      doc    1.7Mb
-      libs   4.4Mb
-
-0 errors ✔ | 0 warnings ✔ | 1 note ✖
-
-R CMD check succeeded
-```
-
+0 errors | 0 warnings | 0 notes
 
 ## Reverse dependencies
 
-A reverse dependency check was run on all downstream dependencies.
-(Summary at [revdep/README.md](revdep/README.md)). No new problems were found.
+We checked the 1 reverse dependency, comparing R CMD check results across the CRAN
+and dev versions of this package (summary in revdep/README.md). No new problems
+were found.
 
 ```
-> revdepcheck::revdep_check(timeout = as.difftime(600, units = "mins"), num_workers = 30)
-── CHECK ────────────────────────────────────────────────────────────────────── 1 packages ──
-✔ dyngen 1.0.5                           ── E: 0     | W: 0     | N: 0                                                                                                                          
-OK: 1                                                                                                                                                                                         
+── CHECK ───────────────────────────────── 1 packages ──
+✔ dyngen 1.1.1          ── E: 0     | W: 0     | N: 0
+OK: 1
 BROKEN: 0
-Total time: 19 min
-── REPORT ───────────────────────────────────────────────────────────────────────────────────
 ```
