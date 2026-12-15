@@ -69,10 +69,12 @@ print(out$stats)
 
     ##   method          sim_name sim_time_exceeded all_zero_state negative_state
     ## 1  exact My first SSA run!              TRUE          FALSE          FALSE
-    ##   all_zero_propensity negative_propensity walltime_exceeded walltime_elapsed
-    ## 1               FALSE               FALSE             FALSE       0.03869864
-    ##   num_steps   dtime_mean     dtime_sd firings_mean firings_sd
-    ## 1    151518 3.299954e-05 1.538995e-07            1          0
+    ##   all_zero_propensity nonfinite_propensity negative_propensity
+    ## 1               FALSE                FALSE               FALSE
+    ##   walltime_exceeded walltime_elapsed num_steps   dtime_mean     dtime_sd
+    ## 1             FALSE       0.05481635    151518 3.299954e-05 3.456895e-05
+    ##   firings_mean firings_sd
+    ## 1            1          0
 
 ``` r
 
@@ -80,15 +82,5 @@ plot_ssa(out)
 ```
 
     ## Loading required namespace: ggplot2
-
-    ## Warning: `aes_string()` was deprecated in ggplot2 3.0.0.
-    ## ℹ Please use tidy evaluation idioms with `aes()`.
-    ## ℹ See also `vignette("ggplot2-in-packages")` for more information.
-    ## ℹ The deprecated feature was likely used in the GillespieSSA2 package.
-    ##   Please report the issue at
-    ##   <https://github.com/rcannood/GillespieSSA2/issues>.
-    ## This warning is displayed once per session.
-    ## Call `lifecycle::last_lifecycle_warnings()` to see where this warning was
-    ## generated.
 
 ![](an_introduction_files/figure-html/unnamed-chunk-5-1.png)

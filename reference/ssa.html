@@ -54,7 +54,7 @@ vignette(&quot;converting_from_GillespieSSA&quot;, package = &quot;GillespieSSA2
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Invoking the stochastic simulation algorithm</h1>
-      <small class="dont-index">Source: <a href="https://github.com/rcannood/GillespieSSA2/blob/0.3.0/R/ssa_simulation.R" class="external-link"><code>R/ssa_simulation.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/rcannood/GillespieSSA2/blob/master/R/ssa_simulation.R" class="external-link"><code>R/ssa_simulation.R</code></a></small>
       <div class="d-none name"><code>ssa.Rd</code></div>
     </div>
 
@@ -74,7 +74,7 @@ check out the corresponding vignette:
 <span>  <span class="va">initial_state</span>,</span>
 <span>  <span class="va">reactions</span>,</span>
 <span>  <span class="va">final_time</span>,</span>
-<span>  params <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>,</span>
 <span>  method <span class="op">=</span> <span class="fu"><a href="ssa_exact.html">ssa_exact</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  census_interval <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  stop_on_neg_state <span class="op">=</span> <span class="cn">TRUE</span>,</span>
@@ -106,7 +106,8 @@ check out the corresponding vignette:
 
 
 <dt id="arg-params">params<a class="anchor" aria-label="anchor" href="#arg-params"></a></dt>
-<dd><p><code>[named numeric vector]</code> Constant parameters to be used in the propensity functions.</p></dd>
+<dd><p><code>[named numeric vector]</code> Constant parameters to be used in the propensity functions.
+Can be left out if the propensity functions do not use any parameters.</p></dd>
 
 
 <dt id="arg-method">method<a class="anchor" aria-label="anchor" href="#arg-method"></a></dt>
@@ -172,6 +173,7 @@ simulation is allowed to run for before terminated.</p></dd>
 <li><p><code>$all_zero_state</code>: Whether an extinction has occurred.</p></li>
 <li><p><code>$negative_state</code>: Whether a negative state has occurred. If an SSA method other than <code><a href="ssa_etl.html">ssa_etl()</a></code> is used, this indicates a mistake in the provided reaction effects.</p></li>
 <li><p><code>$all_zero_propensity</code>: Whether the simulation stopped because all propensity values are zero.</p></li>
+<li><p><code>$nonfinite_propensity</code>: Whether the simulation stopped because a propensity value was infinite or not a number. If so, there is likely a mistake in the provided reaction propensity functions, such as a division by zero.</p></li>
 <li><p><code>$negative_propensity</code>: Whether a negative propensity value has occurred. If so, there is likely a mistake in the provided reaction propensity functions.</p></li>
 <li><p><code>$walltime_exceeded</code>: Whether the simulation stopped because the maximum execution time has been reached.</p></li>
 <li><p><code>$walltime_elapsed</code>: The duration of the simulation.</p></li>
@@ -181,7 +183,12 @@ simulation is allowed to run for before terminated.</p></dd>
 <li><p><code>$firings_mean</code>: The mean number of firings per step.</p></li>
 <li><p><code>$firings_sd</code>: The standard deviation of the number of firings.</p></li>
 </ul></li>
-</ul></div>
+</ul><p>A warning is given when the simulation ends before <code>final_time</code> because a propensity became negative
+or was not a finite number, because a state became negative while <code>stop_on_neg_state</code> is <code>TRUE</code>,
+or because <code>max_walltime</code> was reached.
+The output then only covers the time up to that point. There is no warning when the simulation ends
+early because none of the reactions can fire any more.</p>
+    </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>Substantial improvements in speed and accuracy can be obtained by
@@ -191,6 +198,28 @@ computational accuracy over computational speed.</p>
 <p>Approximate methods (<code><a href="ssa_etl.html">ssa_etl()</a></code> and <code><a href="ssa_btl.html">ssa_btl()</a></code>) are not fool proof!
 Some tweaking might be required for a stochastic model to run appropriately.</p>
     </div>
+    <div class="section level2">
+    <h2 id="limitations">Limitations<a class="anchor" aria-label="anchor" href="#limitations"></a></h2>
+
+
+<ul><li><p><strong>Negative states.</strong> A step of an approximate method can remove more individuals than there are.
+With <code>stop_on_neg_state = TRUE</code> (the default) the simulation stops when that happens.
+With <code>stop_on_neg_state = FALSE</code> the negative values are set to 0 and the simulation continues.
+Individuals are then created out of nothing, so quantities that the reactions should conserve
+are no longer conserved. <code>out$stats$negative_state</code> tells whether this happened.
+A smaller step size makes it less likely.</p></li>
+<li><p><strong>Zero propensities.</strong> The simulation stops as soon as all propensities are zero, because no
+reaction can fire any more. This also happens when the propensity functions depend on <code>time</code>
+and would have become positive again later on.</p></li>
+<li><p><strong>Propensities that depend on time.</strong> The propensities are calculated after each step and are
+kept constant until the next one. With <code><a href="ssa_exact.html">ssa_exact()</a></code>, the waiting time until the next reaction
+is therefore drawn with the propensities at the time of the previous reaction, which is an
+approximation when they change over time.</p></li>
+<li><p><strong>Recorded times.</strong> A census records the state after the first step that reaches or passes the
+census time, together with the time of that step. With <code><a href="ssa_exact.html">ssa_exact()</a></code> the recorded times are
+the times of reactions, which are a little later than the multiples of <code>census_interval</code>, and
+the last step ends after <code>final_time</code>.</p></li>
+</ul></div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><a href="GillespieSSA2.html">GillespieSSA2</a> for a high level explanation of the package</p></div>

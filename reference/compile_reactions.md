@@ -43,8 +43,10 @@ compile_reactions(
 
   `[logical]` Whether or not to hardcode the values of `params` in the
   compilation of the propensity functions. Setting this to `TRUE` will
-  result in a minor sacrifice in accuracy for a minor increase in
-  performance.
+  result in a minor increase in performance. The values are then fixed
+  when the reactions are compiled: passing other values of `params` to
+  [`ssa()`](https://rcannood.github.io/GillespieSSA2/reference/ssa.md)
+  afterwards has no effect on these reactions.
 
 - fun_by:
 
@@ -73,6 +75,20 @@ A list of objects solely to be used by
 
 - `x[["hardcode_params"]]`: Whether the parameters were hard coded into
   the source code.\`
+
+## Details
+
+The propensity functions are compiled into a shared library, which stays
+loaded until the end of the R session. R can only load a limited number
+of shared libraries (see
+[`dyn.load()`](https://rdrr.io/r/base/dynload.html)), so reactions that
+were already compiled during the session are not compiled again:
+compiling the same reactions a second time, or passing them to
+[`ssa()`](https://rcannood.github.io/GillespieSSA2/reference/ssa.md)
+without precompiling them, reuses the first result. With
+`hardcode_params = TRUE` the values of the parameters are part of the
+compiled code, and every new set of values needs a shared library of its
+own.
 
 ## Examples
 
@@ -109,12 +125,6 @@ out <-
 
 plot_ssa(out)
 #> Loading required namespace: ggplot2
-#> Warning: `aes_string()` was deprecated in ggplot2 3.0.0.
-#> ℹ Please use tidy evaluation idioms with `aes()`.
-#> ℹ See also `vignette("ggplot2-in-packages")` for more information.
-#> ℹ The deprecated feature was likely used in the GillespieSSA2 package.
-#>   Please report the issue at
-#>   <https://github.com/rcannood/GillespieSSA2/issues>.
 
 # }
 ```

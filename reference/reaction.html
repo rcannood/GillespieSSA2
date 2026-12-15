@@ -48,7 +48,7 @@ to its effects."></head><body>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Define a reaction</h1>
-      <small class="dont-index">Source: <a href="https://github.com/rcannood/GillespieSSA2/blob/0.3.0/R/reaction.R" class="external-link"><code>R/reaction.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/rcannood/GillespieSSA2/blob/master/R/reaction.R" class="external-link"><code>R/reaction.R</code></a></small>
       <div class="d-none name"><code>reaction.Rd</code></div>
     </div>
 
@@ -73,11 +73,13 @@ to its effects.</p>
 
 
 <dt id="arg-effect">effect<a class="anchor" aria-label="anchor" href="#arg-effect"></a></dt>
-<dd><p><code>[named integer vector]</code> The change in state caused by this reaction.</p></dd>
+<dd><p><code>[named integer vector]</code> The change in state caused by this reaction.
+The names of the states may only contain characters matching <code>[A-Za-z0-9_]</code> and may not start with a digit.</p></dd>
 
 
 <dt id="arg-name">name<a class="anchor" aria-label="anchor" href="#arg-name"></a></dt>
-<dd><p><code>[character]</code> A name for this reaction (Optional). May only contain characters matching <code>[A-Za-z0-9_]</code>.</p></dd>
+<dd><p><code>[character]</code> A name for this reaction (Optional). May only contain characters matching <code>[A-Za-z0-9_]</code>
+and may not start with a digit.</p></dd>
 
 </dl></div>
     <div class="section level2">
