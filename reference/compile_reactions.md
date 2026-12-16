@@ -78,17 +78,24 @@ A list of objects solely to be used by
 
 ## Details
 
-The propensity functions are compiled into a shared library, which stays
-loaded until the end of the R session. R can only load a limited number
-of shared libraries (see
-[`dyn.load()`](https://rdrr.io/r/base/dynload.html)), so reactions that
-were already compiled during the session are not compiled again:
-compiling the same reactions a second time, or passing them to
-[`ssa()`](https://rcannood.github.io/GillespieSSA2/reference/ssa.md)
-without precompiling them, reuses the first result. With
-`hardcode_params = TRUE` the values of the parameters are part of the
-compiled code, and every new set of values needs a shared library of its
-own.
+The propensity functions are compiled into a shared library. R can only
+load a limited number of shared libraries (see
+[`dyn.load()`](https://rdrr.io/r/base/dynload.html)), so they are
+handled with some care:
+
+- Reactions that were compiled recently are not compiled again:
+  compiling the same reactions a second time, or passing them to
+  [`ssa()`](https://rcannood.github.io/GillespieSSA2/reference/ssa.md)
+  without precompiling them, reuses the first result. The most recently
+  used sets of reactions are remembered for this.
+
+- A shared library is unloaded when it is no longer remembered and no
+  compiled reactions and no simulation use it any more. R does this
+  during garbage collection.
+
+With `hardcode_params = TRUE` the values of the parameters are part of
+the compiled code, and every new set of values needs a shared library of
+its own.
 
 ## Examples
 
