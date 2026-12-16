@@ -3,12 +3,17 @@
 #' By precompiling the reactions, you can run multiple SSA simulations repeatedly
 #' without having to recompile the reactions every time.
 #'
-#' The propensity functions are compiled into a shared library, which stays loaded until the end
-#' of the R session. R can only load a limited number of shared libraries (see [dyn.load()]),
-#' so reactions that were already compiled during the session are not compiled again: compiling
-#' the same reactions a second time, or passing them to [ssa()] without precompiling them,
-#' reuses the first result. With `hardcode_params = TRUE` the values of the parameters are part
-#' of the compiled code, and every new set of values needs a shared library of its own.
+#' The propensity functions are compiled into a shared library. R can only load a limited number
+#' of shared libraries (see [dyn.load()]), so they are handled with some care:
+#'
+#' * Reactions that were compiled recently are not compiled again: compiling the same reactions a
+#'   second time, or passing them to [ssa()] without precompiling them, reuses the first result.
+#'   The most recently used sets of reactions are remembered for this.
+#' * A shared library is unloaded when it is no longer remembered and no compiled reactions and no
+#'   simulation use it any more. R does this during garbage collection.
+#'
+#' With `hardcode_params = TRUE` the values of the parameters are part of the compiled code, and
+#' every new set of values needs a shared library of its own.
 #'
 #' @param reactions '[reaction]' A list of multiple [reaction()] objects.
 #' @param state_ids `[character]` The names of the states in the correct order.
@@ -231,15 +236,72 @@ compile_reactions <- function(
   l
 }
 
-# The propensity functions compiled during this session, by the hash of their source code.
-compiled_propensity_functions <- new.env(parent = emptyenv())
+# The propensity functions that were compiled most recently, by the hash of their source code.
+# `entries` is ordered from least to most recently used.
+propensity_function_cache <- new.env(parent = emptyenv())
+propensity_function_cache$entries <- list()
+propensity_function_cache$max_size <- 20L
+
+propensity_function_cache_get <- function(key) {
+  entry <- propensity_function_cache$entries[[key]]
+  if (!is.null(entry)) {
+    # move it to the end
+    propensity_function_cache$entries[[key]] <- NULL
+    propensity_function_cache$entries[[key]] <- entry
+  }
+  entry
+}
+
+propensity_function_cache_set <- function(key, entry) {
+  entries <- propensity_function_cache$entries
+  entries[[key]] <- entry
+
+  # drop the least recently used ones
+  num_too_many <- length(entries) - propensity_function_cache$max_size
+  if (num_too_many > 0) {
+    entries <- entries[-seq_len(num_too_many)]
+  }
+
+  propensity_function_cache$entries <- entries
+  invisible(entry)
+}
+
+# An object that stands for a loaded shared library with propensity functions.
+#
+# Every pointer to a function of the library holds a reference to this object, so it is only
+# garbage collected when nothing can call into the library any more: it was dropped from the
+# cache, and no compiled reactions and no simulation that were created with it are left.
+# Its finalizer then unloads the library.
+#
+# The cache hands out strong references only. A weak reference would allow a library to be found
+# again after it was scheduled to be unloaded.
+loaded_propensity_library <- function(path, dir) {
+  handle <- new.env(parent = emptyenv())
+  handle$path <- path
+  handle$dir <- dir
+  reg.finalizer(handle, unload_propensity_library, onexit = FALSE)
+  handle
+}
+
+unload_propensity_library <- function(handle) {
+  if (!is.null(handle$path)) {
+    try(dyn.unload(handle$path), silent = TRUE)
+  }
+  # on Windows the library could not be removed while it was loaded
+  unlink(handle$dir, recursive = TRUE, force = TRUE)
+  invisible()
+}
+
+loaded_dll_paths <- function() {
+  vapply(getLoadedDLLs(), function(dll) dll[["path"]], character(1), USE.NAMES = FALSE)
+}
 
 # Compile the propensity functions and return a list with a pointer to each of them.
 #
-# R can only load a limited number of shared libraries, and a library with compiled propensity
-# functions stays loaded until the end of the session. This function therefore loads as few of
-# them as it can: all functions are compiled into one library instead of one library each, and
-# source code that was already compiled during this session is not compiled again.
+# R can only load a limited number of shared libraries. This function therefore loads as few of
+# them as it can: all functions are compiled into one library instead of one library each, source
+# code that was compiled recently is not compiled again, and a library is unloaded when it is no
+# longer in use (see loaded_propensity_library()).
 compile_propensity_functions <- function(rcpp_codes, includes = character()) {
   function_names <- paste0("calculate_propensity_", seq_along(rcpp_codes) - 1)
 
@@ -253,29 +315,45 @@ compile_propensity_functions <- function(rcpp_codes, includes = character()) {
     "\n",
     paste0(rcpp_codes, collapse = "\n"),
     "\n",
+    "static TR_FUN propensity_functions[] = {\n",
+    paste0("  &", function_names, collapse = ",\n"),
+    "\n};\n",
+    "\n",
+    "// The pointers have no finalizer: it would be code of this library, which could be unloaded\n",
+    "// before the finalizer runs. Each pointer protects `library`, which keeps the library loaded.\n",
     "// [[Rcpp::export]]\n",
-    "SEXP get_propensity_functions() {\n",
+    "SEXP get_propensity_functions(SEXP library) {\n",
     "  List out(", length(rcpp_codes), ");\n",
-    paste0(
-      "  out[", seq_along(rcpp_codes) - 1, "] = XPtr<TR_FUN>(new TR_FUN(&", function_names, "));\n",
-      collapse = ""
-    ),
+    "  for (int i = 0; i < ", length(rcpp_codes), "; i++) {\n",
+    "    out[i] = XPtr<TR_FUN>(&propensity_functions[i], false, R_NilValue, library);\n",
+    "  }\n",
     "  return out;\n",
     "}\n"
   )
 
   key <- rlang::hash(code)
-  if (!is.null(compiled_propensity_functions[[key]])) {
-    return(compiled_propensity_functions[[key]])
+  cached <- propensity_function_cache_get(key)
+  if (!is.null(cached)) {
+    return(cached)
   }
 
   # create temporary dir for compilation
   tmpdir <- dynutils::safe_tempdir("gillespie")
   on.exit(unlink(tmpdir, recursive = TRUE, force = TRUE))
 
+  loaded_before <- loaded_dll_paths()
   env <- new.env()
   Rcpp::sourceCpp(code = code, env = env, cacheDir = tmpdir)
-  function_pointers <- env$get_propensity_functions()
+
+  # the library that was just loaded. If it cannot be identified, it is never unloaded.
+  path <- setdiff(loaded_dll_paths(), loaded_before)
+  path <- path[grepl("^sourceCpp_", basename(path))]
+  library_handle <- loaded_propensity_library(
+    path = if (length(path) == 1) path else NULL,
+    dir = tmpdir
+  )
+
+  function_pointers <- env$get_propensity_functions(library_handle)
 
   # the same attributes as the pointers that RcppXPtrUtils::cppXPtr() used to return
   for (i in seq_along(function_pointers)) {
@@ -293,8 +371,7 @@ compile_propensity_functions <- function(rcpp_codes, includes = character()) {
     )
   }
 
-  compiled_propensity_functions[[key]] <- function_pointers
-  function_pointers
+  propensity_function_cache_set(key, function_pointers)
 }
 
 # C++ macros that replace the parameters by their values, for `hardcode_params = TRUE`.

@@ -44,6 +44,8 @@ public:
     double console_interval_
   ) {
     // process prop funs
+    // (the pointers are kept as well: they keep the library with the functions loaded)
+    prop_fun_ptrs = propensity_funs_;
     num_functions = propensity_funs_.size();
 
     prop_funs.reserve(num_functions);
@@ -393,6 +395,7 @@ public:
   }
 
   int num_functions;
+  List prop_fun_ptrs;
   std::vector<TR_FUN> prop_funs;
   SSA_method *ssa_alg;
   NumericVector initial_state;
