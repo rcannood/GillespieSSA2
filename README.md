@@ -8,8 +8,6 @@ Status](https://www.r-pkg.org/badges/version/GillespieSSA2)](https://cran.r-proj
 Downloads](https://cranlogs.r-pkg.org/badges/GillespieSSA2)](https://cran.r-project.org/package=GillespieSSA2)
 [![R-CMD-check](https://github.com/rcannood/GillespieSSA2/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/rcannood/GillespieSSA2/actions/workflows/R-CMD-check.yaml)
 [![DOI](https://img.shields.io/badge/doi-10.1038/s41467--021--24152--2-green)](https://doi.org/10.1038/s41467-021-24152-2)
-[![Coverage
-Status](https://app.codecov.io/gh/rcannood/GillespieSSA2/branch/master/graph/badge.svg)](https://app.codecov.io/gh/rcannood/GillespieSSA2?branch=master)
 <!-- badges: end -->
 
 # `GillespieSSA2`: Gillespie’s Stochastic Simulation Algorithm for impatient people.

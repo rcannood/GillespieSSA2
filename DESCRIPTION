@@ -39,7 +39,6 @@ Imports:
     stringr,
     tidyr (>= 1.0.0)
 Suggests: 
-    covr,
     ggplot2,
     GillespieSSA,
     knitr,
