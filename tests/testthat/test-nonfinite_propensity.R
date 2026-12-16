@@ -30,6 +30,7 @@ test_that("a propensity that is not a number stops the simulation", {
 })
 
 test_that("an infinite propensity stops the simulation", {
+  skip_on_cran() # compiles reactions, which is too slow for the time limit on CRAN
   # 1 / 0
   reactions <- list(reaction("k / x", c(x = +1)))
 
@@ -44,6 +45,7 @@ test_that("an infinite propensity stops the simulation", {
 })
 
 test_that("a propensity that stops being finite during the simulation ends it there", {
+  skip_on_cran() # compiles reactions, which is too slow for the time limit on CRAN
   # x decays to 0, after which y / x is infinite
   reactions <- list(
     reaction("k * x", c(x = -1)),
@@ -61,6 +63,7 @@ test_that("a propensity that stops being finite during the simulation ends it th
 })
 
 test_that("finite propensities are not reported", {
+  skip_on_cran() # compiles reactions, which is too slow for the time limit on CRAN
   expect_warning(
     out <- simulate(c(x = 5), list(reaction("k * x", c(x = +1))), final_time = 1),
     NA

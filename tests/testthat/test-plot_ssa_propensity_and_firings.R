@@ -1,4 +1,5 @@
 test_that("plot_ssa() can plot propensities and firings in the same figure", {
+  skip_on_cran() # compiles reactions, which is too slow for the time limit on CRAN
   skip_if_not_installed("ggplot2")
 
   set.seed(1)

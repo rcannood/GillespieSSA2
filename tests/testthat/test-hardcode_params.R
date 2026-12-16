@@ -25,6 +25,7 @@ test_that("hardcoded parameters are written as floating point numbers", {
 })
 
 test_that("hardcoding parameters does not change the propensities", {
+  skip_on_cran() # compiles reactions, which is too slow for the time limit on CRAN
   state <- c(x = 10)
   params <- c(k = 1, K = 2, third = 1 / 3, negative = -2, big = 123456789, tiny = 1.5e-300, whole = 100000)
   reactions <- list(
@@ -45,6 +46,7 @@ test_that("hardcoding parameters does not change the propensities", {
 })
 
 test_that("parameters that are not finite can be hardcoded", {
+  skip_on_cran() # compiles reactions, which is too slow for the time limit on CRAN
   state <- c(x = 10)
   params <- c(infinite = Inf, minus_infinite = -Inf, not_a_number = NaN)
   reactions <- list(
@@ -60,6 +62,7 @@ test_that("parameters that are not finite can be hardcoded", {
 })
 
 test_that("a simulation gives the same result with and without hardcoded parameters", {
+  skip_on_cran() # compiles reactions, which is too slow for the time limit on CRAN
   simulate <- function(hardcode_params) {
     initial_state <- c(x = 100)
     params <- c(k = 1, K = 2)

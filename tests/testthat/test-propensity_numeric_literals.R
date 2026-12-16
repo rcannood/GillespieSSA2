@@ -18,6 +18,7 @@ test_that("numbers in a propensity function are left intact", {
 })
 
 test_that("a large number in a formula compiles", {
+  skip_on_cran() # compiles reactions, which is too slow for the time limit on CRAN
   # R writes 100000 as 1e+05 when it turns the formula into text
   state <- c(x = 2)
   reac <- reaction(~ 100000 * x, c(x = +1))
@@ -30,6 +31,7 @@ test_that("a large number in a formula compiles", {
 })
 
 test_that("names can contain digits and letters that also occur in numbers", {
+  skip_on_cran() # compiles reactions, which is too slow for the time limit on CRAN
   state <- c(e = 2, x1e3 = 5, E_1 = 7)
   params <- c(L = 3, e2 = 11)
   reactions <- list(
@@ -48,6 +50,7 @@ test_that("names can contain digits and letters that also occur in numbers", {
 })
 
 test_that("names can start with an underscore", {
+  skip_on_cran() # compiles reactions, which is too slow for the time limit on CRAN
   state <- c("_x" = 2)
   params <- c("_k" = 3)
   reactions <- list(

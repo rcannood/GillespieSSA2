@@ -13,6 +13,7 @@ reactions <- list(
 expected <- c(3, 10, 64, 3, .6)
 
 test_that("several propensity functions are compiled into one shared library", {
+  skip_on_cran() # compiles reactions, which is too slow for the time limit on CRAN
   before <- num_dlls()
 
   # six lines of code in functions of at most two lines
@@ -24,6 +25,7 @@ test_that("several propensity functions are compiled into one shared library", {
 })
 
 test_that("compiling the same reactions again does not load another shared library", {
+  skip_on_cran() # compiles reactions, which is too slow for the time limit on CRAN
   first <- compile_reactions(reactions, names(state), params)
   before <- num_dlls()
 
@@ -44,6 +46,7 @@ test_that("compiling the same reactions again does not load another shared libra
 })
 
 test_that("hardcoded parameters are compiled again when their values change", {
+  skip_on_cran() # compiles reactions, which is too slow for the time limit on CRAN
   before <- num_dlls()
 
   first <- compile_reactions(reactions, names(state), params, hardcode_params = TRUE)
