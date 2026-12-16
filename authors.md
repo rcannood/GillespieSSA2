@@ -10,7 +10,7 @@
 ## Citation
 
 Source:
-[`inst/CITATION`](https://github.com/rcannood/GillespieSSA2/blob/0.4.0/inst/CITATION)
+[`inst/CITATION`](https://github.com/rcannood/GillespieSSA2/blob/master/inst/CITATION)
 
 Spearheading future omics analyses using dyngen, a multi-modal simulator
 of single cells. Robrecht Cannoodt, Wouter Saelens, Louise Deconinck,
