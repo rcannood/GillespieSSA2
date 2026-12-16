@@ -33,7 +33,6 @@
 #' @importFrom Rcpp sourceCpp
 #' @importFrom dynutils safe_tempdir %all_in%
 #' @importFrom dplyr first
-#' @importFrom readr write_lines
 #' @importFrom Matrix sparseMatrix
 #'
 #' @examples
