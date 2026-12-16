@@ -2,6 +2,8 @@
 
 ## GillespieSSA2 0.4.0
 
+CRAN release: 2026-12-16
+
 Several fixes change the results of simulations:
 [`ssa_btl()`](https://rcannood.github.io/GillespieSSA2/reference/ssa_btl.md),
 [`ode_em()`](https://rcannood.github.io/GillespieSSA2/reference/ode_em.md)

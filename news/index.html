@@ -46,7 +46,7 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.4.0" id="gillespiessa2-040">GillespieSSA2 0.4.0<a class="anchor" aria-label="anchor" href="#gillespiessa2-040"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.4.0" id="gillespiessa2-040">GillespieSSA2 0.4.0<a class="anchor" aria-label="anchor" href="#gillespiessa2-040"></a></h2><p class="text-muted">CRAN release: 2026-12-16</p>
 <p>Several fixes change the results of simulations: <code><a href="../reference/ssa_btl.html">ssa_btl()</a></code>, <code><a href="../reference/ode_em.html">ode_em()</a></code> with <code>noise_strength &gt; 0</code>, hardcoded parameters with whole-number values, and the last row of every simulation that does not end on a census.</p>
 <ul><li><p>BUG FIX <code><a href="../reference/compile_reactions.html">compile_reactions()</a></code>: Compile all propensity functions into one shared library, and reuse reactions that were already compiled during the session. Calling <code><a href="../reference/ssa.html">ssa()</a></code> many times in one session no longer fails with “maximal number of DLLs reached” (fixes <a href="https://github.com/rcannood/GillespieSSA2/issues/9" class="external-link">#9</a> and <a href="https://github.com/rcannood/GillespieSSA2/issues/12" class="external-link">#12</a>). The dependency on RcppXPtrUtils is removed.</p></li>
 <li><p>BUG FIX <code><a href="../reference/ssa_btl.html">ssa_btl()</a></code>: Limit the number of firings of a reaction to what its reactants can supply and draw it from a binomial distribution, as in Chatterjee et al. (2005). Previously the firings were drawn from an unbounded Poisson distribution, which could drive states negative.</p></li>
