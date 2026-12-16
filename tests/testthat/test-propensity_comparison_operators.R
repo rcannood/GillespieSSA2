@@ -26,6 +26,7 @@ test_that("comparison operators are not mistaken for assignments", {
 })
 
 test_that("comparison operators can be combined with buffers", {
+  skip_on_cran() # compiles reactions, which is too slow for the time limit on CRAN
   state <- c(x = 3)
   params <- c(k = 2)
   reactions <- list(
@@ -43,6 +44,7 @@ test_that("comparison operators can be combined with buffers", {
 })
 
 test_that("comparison operators work in formulas", {
+  skip_on_cran() # compiles reactions, which is too slow for the time limit on CRAN
   state <- c(x = 3)
   params <- c(k = 2)
   reactions <- list(
@@ -59,6 +61,7 @@ test_that("comparison operators work in formulas", {
 })
 
 test_that("a reaction with a comparison in its propensity fires during a simulation", {
+  skip_on_cran() # compiles reactions, which is too slow for the time limit on CRAN
   # x decays until only 2 molecules are left
   set.seed(1)
   out <- ssa(

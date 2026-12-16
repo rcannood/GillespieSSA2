@@ -55,6 +55,7 @@ test_that("the statistics count fractional firings", {
 })
 
 test_that("reaching the final time is reported", {
+  skip_on_cran() # compiles reactions, which is too slow for the time limit on CRAN
   # a fixed step that lands exactly on the final time
   out <- birth_death(ode_em(tau = .25, noise_strength = 0), final_time = 1)
   expect_equal(max(out$time), 1)

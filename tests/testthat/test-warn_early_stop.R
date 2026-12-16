@@ -45,6 +45,7 @@ test_that("a negative propensity gives a warning", {
 })
 
 test_that("a negative state gives a warning when the simulation stops on negative states", {
+  skip_on_cran() # compiles reactions, which is too slow for the time limit on CRAN
   # one step fires the decay about 100 times, with only 5 molecules to remove
   simulate <- function(stop_on_neg_state) {
     set.seed(1)

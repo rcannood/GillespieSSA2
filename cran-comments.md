@@ -1,5 +1,16 @@
 # GillespieSSA2 0.4.0
 
+## Resubmission
+
+The first submission of 0.4.0 was rejected by the incoming checks because the
+overall check time on r-devel-windows-x86_64 was 11 min. The tests compile
+C++ code for the propensity functions, which takes several seconds per
+compilation on Windows. Tests that compile code and that are covered by other
+tests are now skipped on CRAN (they still run on GitHub Actions). This reduces
+the time of the tests from 106 s to 42 s on my machine.
+
+## Changes
+
 This release fixes several bugs in the simulation methods (see NEWS.md). One of
 them made R fail with "maximal number of DLLs reached" when `ssa()` was called
 several hundred times in one session; the propensity functions are now compiled
