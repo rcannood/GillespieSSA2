@@ -74,6 +74,10 @@ test_that("the last census of the exact method is at the final time exactly", {
       expect_gt(min(diff(out$time)), 1e-6)
     }
   }
+
+  # a final time just after a census time is not that census time, also after many censuses
+  out <- birth_death(census_interval = .5, final_time = 100 + 1e-8)
+  expect_identical(tail(out$time, 2), c(100, 100 + 1e-8))
 })
 
 test_that("a census of the exact method holds the state at the census time", {

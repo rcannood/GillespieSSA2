@@ -1,5 +1,6 @@
 #include <Rcpp.h>
 #include <math.h>
+#include <float.h>
 #include <Rcpp/Benchmark/Timer.h>
 
 #include "ssa_method.h"
@@ -193,9 +194,12 @@ public:
           // the census time is a multiple of the census interval, without the rounding errors
           // that sim_time_nextcensus accumulates. One that only differs from the final time by
           // rounding errors is the final time, so that the last row is at the final time exactly.
+          // The tolerance is in census intervals: the fuzz of seq() in base R, plus the rounding
+          // errors of final_time / census_interval, which grow with the number of censuses.
           double census_index = std::round(sim_time_nextcensus / census_interval);
           double census_time = census_index * census_interval;
-          if (census_time > final_time || std::abs(final_time / census_interval - census_index) <= 1e-9 * std::max(1.0, census_index)) {
+          double tolerance = 1e-10 + 8 * DBL_EPSILON * census_index;
+          if (census_time > final_time || std::abs(final_time / census_interval - census_index) <= tolerance) {
             census_time = final_time;
           }
           record_census(census_time);
