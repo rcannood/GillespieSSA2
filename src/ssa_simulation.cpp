@@ -190,7 +190,15 @@ public:
         double event_time = sim_time + dtime;
 
         while (census_interval > 0 && sim_time_nextcensus < event_time && sim_time_nextcensus <= final_time) {
-          record_census(std::round(sim_time_nextcensus / census_interval) * census_interval);
+          // the census time is a multiple of the census interval, without the rounding errors
+          // that sim_time_nextcensus accumulates. One that only differs from the final time by
+          // rounding errors is the final time, so that the last row is at the final time exactly.
+          double census_index = std::round(sim_time_nextcensus / census_interval);
+          double census_time = census_index * census_interval;
+          if (census_time > final_time || std::abs(final_time / census_interval - census_index) <= 1e-9 * std::max(1.0, census_index)) {
+            census_time = final_time;
+          }
+          record_census(census_time);
           sim_time_nextcensus += census_interval;
         }
 

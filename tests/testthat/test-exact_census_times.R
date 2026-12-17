@@ -62,6 +62,20 @@ test_that("a census of the exact method is taken at the census time", {
   expect_equal(out$time, c(seq(0, 1.8, by = .3), 2))
 })
 
+test_that("the last census of the exact method is at the final time exactly", {
+  # final times that are multiples of the census interval, up to rounding errors
+  for (census_interval in c(.05, .1, .7, 1 / 3)) {
+    for (final_time in c(.3, .6, .7, 2.1)) {
+      out <- birth_death(census_interval = census_interval, final_time = final_time)
+      n <- length(out$time)
+
+      # not 0.6000000000000001, and no separate row for it after 0.6
+      expect_identical(out$time[[n]], final_time)
+      expect_gt(min(diff(out$time)), 1e-6)
+    }
+  }
+})
+
 test_that("a census of the exact method holds the state at the census time", {
   events <- birth_death(census_interval = 0, final_time = 2)
   expect_gt(nrow(events$state), 50)
