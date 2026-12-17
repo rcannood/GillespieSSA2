@@ -1,5 +1,6 @@
 #include <Rcpp.h>
 #include <math.h>
+#include <float.h>
 #include <Rcpp/Benchmark/Timer.h>
 
 #include "ssa_method.h"
@@ -182,7 +183,39 @@ public:
       }
 
       // make a step
-      make_step();
+      if (ssa_alg->event_driven) {
+        // The state does not change until the reaction takes place, at sim_time + dtime.
+        // A census before that time records the state at the census time, and a reaction
+        // after the final time is not part of the simulation.
+        propose_step();
+        double event_time = sim_time + dtime;
+
+        while (census_interval > 0 && sim_time_nextcensus < event_time && sim_time_nextcensus <= final_time) {
+          // the census time is a multiple of the census interval, without the rounding errors
+          // that sim_time_nextcensus accumulates. One that only differs from the final time by
+          // rounding errors is the final time, so that the last row is at the final time exactly.
+          // The tolerance is in census intervals: the fuzz of seq() in base R, plus the rounding
+          // errors of final_time / census_interval, which grow with the number of censuses.
+          double census_index = std::round(sim_time_nextcensus / census_interval);
+          double census_time = census_index * census_interval;
+          double tolerance = 1e-10 + 8 * DBL_EPSILON * census_index;
+          if (census_time > final_time || std::abs(final_time / census_interval - census_index) <= tolerance) {
+            census_time = final_time;
+          }
+          record_census(census_time);
+          sim_time_nextcensus += census_interval;
+        }
+
+        if (event_time > final_time) {
+          // dtime, dstate and dfirings keep the step that was drawn but not applied
+          sim_time = final_time;
+          break;
+        }
+
+        apply_step();
+      } else {
+        make_step();
+      }
 
       // recalculate propensity
       calculate_propensity();
@@ -197,7 +230,7 @@ public:
     }
 
     // log the end state, unless the last census already did
-    if (census_step != num_steps) {
+    if (census_step != num_steps || output_time[output_nexti - 1] < sim_time) {
       do_census();
     }
 
@@ -242,6 +275,11 @@ public:
   }
 
   void do_census() {
+    record_census(sim_time);
+  }
+
+  // record the current state as the state at `time`
+  void record_census(double time) {
     // enlarge output objects, if needed
     if (output_nexti == output_time.size()) {
       resize_outputs(output_nexti * 2, false);
@@ -249,7 +287,7 @@ public:
     census_step = num_steps;
 
     // copy state to output objects
-    output_time[output_nexti] = sim_time;
+    output_time[output_nexti] = time;
     output_state(output_nexti, _) = state;
     if (output_propensity.nrow() > 0) {
       output_propensity(output_nexti, _) = propensity;
@@ -289,6 +327,12 @@ public:
   }
 
   void make_step() {
+    propose_step();
+    apply_step();
+  }
+
+  // draw the next step: how long it takes, and what it changes
+  void propose_step() {
     // clear dtime, dstate and dfirings
     dtime = 0;
     std::fill(dstate.begin(), dstate.end(), 0);
@@ -296,7 +340,10 @@ public:
 
     // make a step
     ssa_alg->step(state, propensity, nu_i, nu_p, nu_x, &dtime, dstate, dfirings);
+  }
 
+  // apply the step that was drawn by propose_step()
+  void apply_step() {
     num_steps++;
     sim_time += dtime;
     state += dstate;

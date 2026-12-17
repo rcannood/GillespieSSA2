@@ -19,8 +19,8 @@ test_that("the statistics of the step size match the recorded steps", {
   set.seed(1)
   out <- birth_death(ssa_exact())
 
-  # with a census interval of 0, every step is recorded
-  dtime <- diff(out$time)
+  # with a census interval of 0, every step is recorded, followed by the state at the final time
+  dtime <- diff(out$time[-length(out$time)])
   expect_equal(out$stats$num_steps, length(dtime))
   expect_gt(length(dtime), 100)
   expect_equal(out$stats$dtime_mean, mean(dtime))
@@ -61,7 +61,7 @@ test_that("reaching the final time is reported", {
   expect_equal(max(out$time), 1)
   expect_true(out$stats$sim_time_exceeded)
 
-  # the exact method jumps past the final time
+  # the exact method stops at the final time
   set.seed(1)
   out <- birth_death(ssa_exact(), final_time = 1)
   expect_true(out$stats$sim_time_exceeded)
