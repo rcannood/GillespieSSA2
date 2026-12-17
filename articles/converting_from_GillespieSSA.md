@@ -98,8 +98,8 @@ print(out$stats)
     ## 1  exact Lotka predator-prey model              TRUE          FALSE
     ##   negative_state all_zero_propensity nonfinite_propensity negative_propensity
     ## 1          FALSE               FALSE                FALSE               FALSE
-    ##   walltime_exceeded walltime_elapsed num_steps  dtime_mean     dtime_sd
-    ## 1             FALSE       0.01565311     61805 3.23602e-05 3.468452e-05
+    ##   walltime_exceeded walltime_elapsed num_steps   dtime_mean    dtime_sd
+    ## 1             FALSE       0.02087985     61804 3.236025e-05 3.46848e-05
     ##   firings_mean firings_sd
     ## 1            1          0
 

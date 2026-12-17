@@ -217,13 +217,14 @@ model to run appropriately.
   propensities at the time of the previous reaction, which is an
   approximation when they change over time.
 
-- **Recorded times.** A census records the state after the first step
-  that reaches or passes the census time, together with the time of that
-  step. With
-  [`ssa_exact()`](https://rcannood.github.io/GillespieSSA2/reference/ssa_exact.md)
-  the recorded times are the times of reactions, which are a little
-  later than the multiples of `census_interval`, and the last step ends
-  after `final_time`.
+- **Recorded times.** With
+  [`ssa_exact()`](https://rcannood.github.io/GillespieSSA2/reference/ssa_exact.md),
+  a census records the state at the census time, and the simulation ends
+  at `final_time`. With the other methods, a census records the state
+  after the first step that reaches or passes the census time, together
+  with the time of that step. Their recorded times are only multiples of
+  `census_interval` when the step size divides it, and their last step
+  can end after `final_time`.
 
 ## See also
 

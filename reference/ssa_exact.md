@@ -22,6 +22,11 @@ state. Propensities that depend on `time` are kept constant between two
 reactions, see the limitations in
 [`ssa()`](https://rcannood.github.io/GillespieSSA2/reference/ssa.md).
 
+The state only changes when a reaction takes place. A census therefore
+records the state at the census time itself, which is the state after
+the last reaction before it. The simulation ends at the final time: a
+reaction that would take place after it is not carried out.
+
 ## References
 
 Gillespie D.T. 1977. Exact stochastic simulation of coupled chemical
